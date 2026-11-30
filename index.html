@@ -170,6 +170,124 @@ section{padding-block:96px}
 .add{width:100%;justify-content:center}
 .add[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 
+/* product cards open the detail view */
+.card .ph{display:block}
+.card a.open{text-decoration:none;color:inherit}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{color:var(--tuff-deep)}
+
+/* ---------- product detail (shared) ---------- */
+.pd-scrim{position:fixed;inset:0;background:rgba(21,20,19,.5);z-index:66}
+.pd{position:fixed;z-index:68;background:var(--bone);color:var(--basalt);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.pd-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));background:rgba(241,236,230,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pd-back{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.pd-back svg{width:16px;height:16px}
+.pd-bar .logo{font-size:28px}
+.pd-x{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:20px}
+.g-slide{position:relative;width:100%;margin:0;overflow:hidden;border-radius:24px;background:var(--tuff);aspect-ratio:4/5}
+.g-slide img{width:100%;height:100%;object-fit:cover}
+.g-slide figcaption{position:absolute;left:12px;bottom:12px;background:rgba(241,236,230,.92);border-radius:999px;padding:5px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.pd-info{display:grid;gap:18px;align-content:start}
+.pd-info .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pd-info .chip{border-color:var(--line);color:var(--basalt)}
+.pd-info .chip.hot{color:var(--basalt)}
+.pd-info h2{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(52px,6vw,84px);line-height:.86;text-transform:uppercase}
+.pd-price{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pd-price b{font-family:var(--mono);font-weight:500;font-size:18px}
+.pd-info>p{margin:0;color:#3B3836;max-width:52ch}
+.pd-size-head{display:flex;justify-content:space-between;align-items:center}
+.linkbtn{border:0;background:none;padding:6px 0;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+.pd .sizes{gap:8px}
+.pd .size{min-width:56px;height:46px}
+.pd-add{justify-content:center;width:100%;height:56px;font-size:16px}
+.pd-add[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pd-ship{margin:0;font-size:13px;color:#4A4744}
+.acc{border-top:1px solid var(--line)}
+.acc:last-of-type{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:16px 2px;font-family:var(--display);font-weight:700;font-size:24px;text-transform:uppercase}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary i{font-style:normal;font-family:var(--mono);font-size:18px;transition:transform .25s ease}
+.acc[open] summary i{transform:rotate(45deg)}
+.acc .in{padding:0 2px 20px;display:grid;gap:12px}
+.acc ul{margin:0;padding-left:18px;color:#3B3836}
+.acc li{margin:4px 0}
+.fit{margin:0;padding:12px 14px;border-radius:14px;background:rgba(214,154,138,.28);font-size:14px}
+.stbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.stbl th,.stbl td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.stbl th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6B67}
+.stbl th:first-child,.stbl td:first-child{text-align:left;padding-left:0}
+.stbl td{font-variant-numeric:tabular-nums}
+.stbl .on{background:var(--basalt);color:var(--bone)}
+.stbl thead .on{border-radius:10px 10px 0 0;color:var(--bone)}
+.stbl tbody tr:last-child .on{border-radius:0 0 10px 10px}
+.stbl .gone{color:#9b9792;text-decoration:line-through}
+.ctl{display:grid;gap:14px}
+.ctl h3{margin:0;font-family:var(--display);font-weight:900;font-size:34px;text-transform:uppercase}
+.ctl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mini{display:grid;gap:8px;text-align:left;border:0;background:none;padding:0;text-decoration:none;color:inherit}
+.mini .ph{aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--tuff)}
+.mini img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.mini:hover img{transform:scale(1.04)}
+.mini b{font-family:var(--display);font-size:19px;line-height:1;text-transform:uppercase}
+.mini span{font-family:var(--mono);font-size:11px}
+.pd-dots{display:none}
+
+/* ---------- sample A: full-screen page ---------- */
+.pd.page{inset:0}
+.pd.page .pd-body{max-width:1320px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right,0px)) 120px max(20px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start}
+.pd.page .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pd.page .gal .g-slide:first-child{grid-column:1/-1}
+.pd.page .pd-info{position:sticky;top:92px}
+.pd.page .ctl{grid-column:1;margin-top:24px}
+.pd.page .pd-info{grid-column:2;grid-row:1/3}
+.pd.page:not([hidden]){animation:pdUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pdUp{from{transform:translateY(40px);opacity:0}}
+
+/* ---------- sample B: side panel ---------- */
+.pd.panel{top:0;right:0;bottom:0;width:min(640px,100%);border-radius:28px 0 0 28px;box-shadow:-30px 0 80px -30px rgba(21,20,19,.5)}
+.pd.panel .pd-bar{border-radius:28px 0 0 0}
+.pd.panel .pd-body{padding:20px 24px 110px;display:grid;gap:26px}
+.pd.panel .gal{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:0 24px}
+.pd.panel .gal::-webkit-scrollbar{display:none}
+.pd.panel .g-slide{scroll-snap-align:start}
+.pd.panel .pd-dots{display:flex;justify-content:center;gap:6px;margin-top:-12px}
+.pd-dots i{width:7px;height:7px;border-radius:99px;background:rgba(21,20,19,.22);transition:width .25s ease,background .25s ease}
+.pd-dots i.on{width:22px;background:var(--basalt)}
+.pd.panel h2{font-size:clamp(48px,7vw,68px)}
+.pd.panel:not([hidden]){animation:slideIn .42s cubic-bezier(.2,.8,.2,1) both}
+.pd-scrim:not([hidden]){animation:fadeIn .3s ease both}
+
+/* sticky add-to-bag bar (phones, both samples) */
+.pd-sticky{display:none}
+@media (max-width:900px){
+  .pd.page .pd-body{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:0;padding-left:0;padding-right:0}
+  .pd.page .gal{display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-columns:none;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .pd.page .gal::-webkit-scrollbar{display:none}
+  .pd.page .gal .g-slide{grid-column:auto;border-radius:0;scroll-snap-align:start}
+  .pd.page .pd-dots{display:flex;justify-content:center;gap:6px;margin-top:-6px}
+  .pd.page .pd-info,.pd.page .ctl{position:static;padding:0 20px;grid-column:1;grid-row:auto}
+  .pd.page .ctl{margin-top:8px}
+  .pd.page .ctl-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .pd.panel{top:auto;left:0;width:100%;height:calc(100svh - 28px);border-radius:28px 28px 0 0}
+  .pd.panel .pd-bar{border-radius:28px 28px 0 0}
+  .pd.panel:not([hidden]){animation:sheetUp .42s cubic-bezier(.2,.8,.2,1) both}
+  .pd.panel .pd-body{padding:16px 20px 110px}
+  .pd.panel .gal{margin:0 -20px;padding:0 20px}
+  .pd-sticky{display:flex;position:sticky;bottom:0;z-index:3;gap:10px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(241,236,230,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .pd-sticky .btn{flex:1;justify-content:center;height:52px}
+  .pd-sticky b{font-family:var(--mono);font-weight:500;font-size:15px;white-space:nowrap}
+  .pd .pd-info .pd-add{display:none}
+  .pd.page .pd-body,.pd.panel .pd-body{padding-bottom:28px}
+  .pd-info h2{font-size:56px}
+  .acc summary{font-size:22px}
+  .stbl{font-size:13px}
+  .stbl th,.stbl td{padding:9px 5px}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.pd,.pd-scrim{animation:none!important}.mini img{transition:none}}
+
 /* lookbook */
 .look{background:var(--basalt);color:var(--bone)}
 .look .head p{color:rgba(241,236,230,.72)}
@@ -330,6 +448,9 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
   <button data-state="sold" aria-pressed="false">Sold out</button>
 </div>
 
+<div class="pd-scrim" id="pdScrim" hidden></div>
+<article class="pd" id="pd" hidden role="dialog" aria-modal="true" aria-labelledby="pdTitle"></article>
+
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Your bag">
   <div class="drawer-head"><h2>Bag</h2><button class="x" id="closeBag" aria-label="Close bag">×</button></div>
@@ -347,6 +468,47 @@ const PRODUCTS=[
   {id:'arch',name:'Arch Cap',colour:'Washed black',price:40,img:'img/product-cap.jpg',desc:'Unstructured six-panel canvas with a signal-orange tab.',sizes:['ONE'],soldOut:[]},
   {id:'signal',name:'Signal Bag',colour:'Signal orange',price:75,img:'img/product-bag.jpg',desc:'Technical nylon crossbody for keys, phone and the rest.',sizes:['ONE'],soldOut:[]},
 ];
+// Detail data: gallery crops come from the product shot and the lookbook photos where the piece is worn.
+// x/y = focus point in %, z = zoom.
+const DETAILS={
+  basalt:{slug:'basalt-hoodie',
+    gallery:[{img:'img/product-hoodie.jpg'},{img:'img/look-stairs.jpg',x:50,y:42,z:1.55,cap:'Look 02'},{img:'img/look-detail.jpg',x:62,y:30,z:1.15,cap:'Look 04'},{img:'img/look-duo.jpg',x:36,y:42,z:2,cap:'Look 03'}],
+    fit:'Oversized fit with a dropped shoulder. Take your usual size; size down for a closer fit.',
+    cols:['Chest','Length','Sleeve'],rows:{S:[120,68,58],M:[126,70,60],L:[132,72,62],XL:[138,74,64]},
+    fabric:['100% cotton brushed fleece, 480 GSM','Double-layer hood, no drawcord','Ribbed cuffs and hem','Washed after dyeing for a worn-in black'],
+    care:['Wash cold, inside out','Do not tumble dry; dry flat','Do not bleach','Iron on low, not on the print'],
+    look:['cascade','signal','arch']},
+  tuff:{slug:'tuff-tee',
+    gallery:[{img:'img/product-tee.jpg'},{img:'img/look-arch.jpg',x:46,y:40,z:1.9,cap:'Look 01'},{img:'img/look-arch.jpg',x:50,y:50,z:1,cap:'Look 01'}],
+    fit:'Boxy fit, cut wide and a little short. Take your usual size.',
+    cols:['Chest','Length','Sleeve'],rows:{S:[112,68,23],M:[118,70,24],L:[124,72,25],XL:[130,74,26]},
+    fabric:['100% cotton jersey, 260 GSM','Garment-dyed to the colour of tuff stone','Thick ribbed collar','Pre-shrunk'],
+    care:['Wash cold with similar colours','The colour softens a little over the first washes','Hang to dry','Iron on medium'],
+    look:['cascade','arch','signal']},
+  cascade:{slug:'cascade-cargo',
+    gallery:[{img:'img/product-cargo.jpg'},{img:'img/look-arch.jpg',x:46,y:80,z:1.8,cap:'Look 01'},{img:'img/look-stairs.jpg',x:52,y:82,z:1.6,cap:'Look 02'},{img:'img/look-duo.jpg',x:55,y:74,z:1.55,cap:'Look 03'}],
+    fit:'Wide leg with a relaxed seat. Ankle cords let you gather the hem.',
+    cols:['Waist','Inseam','Leg opening'],rows:{S:[74,78,28],M:[80,80,29],L:[86,82,30],XL:[92,84,31]},
+    fabric:['Cotton-nylon ripstop, 60/40','Two bellows pockets with snap flaps','Ankle cords with stoppers','Half-elastic waistband'],
+    care:['Wash cold, close the snaps first','Hang to dry','Do not bleach','Iron on low'],
+    look:['tuff','basalt','arch']},
+  arch:{slug:'arch-cap',
+    gallery:[{img:'img/product-cap.jpg'},{img:'img/look-arch.jpg',x:46,y:22,z:2.6,cap:'Look 01'},{img:'img/look-arch.jpg',x:50,y:50,z:1,cap:'Look 01'}],
+    fit:'One size, adjustable strap at the back.',
+    cols:['Head','Brim','Crown'],rows:{ONE:['56–60',7,'Low']},
+    fabric:['100% cotton canvas','Unstructured six-panel crown','Signal-orange woven tab','Metal slide buckle'],
+    care:['Hand wash cold','Reshape and air dry','Do not machine wash or tumble dry'],
+    look:['tuff','cascade','signal']},
+  signal:{slug:'signal-bag',
+    gallery:[{img:'img/product-bag.jpg'},{img:'img/look-detail.jpg',x:50,y:60,z:1,cap:'Look 04'},{img:'img/look-stairs.jpg',x:50,y:42,z:2.3,cap:'Look 02'},{img:'img/look-duo.jpg',x:73,y:46,z:2.3,cap:'Look 03'}],
+    fit:'Wear it crossbody or over the shoulder. The strap adjusts from 70 to 130 cm.',
+    cols:['Width','Height','Depth'],rows:{ONE:[30,18,9]},
+    fabric:['Technical nylon, water-repellent','4.8 litre main pocket, zip front pocket','Quick-release buckle','Inner key clip'],
+    care:['Wipe clean with a damp cloth','Do not machine wash','Air dry away from heat'],
+    look:['basalt','cascade','tuff']}
+};
+const BY_SLUG=Object.fromEntries(Object.entries(DETAILS).map(([id,d])=>[d.slug,id]));
+const PD_MODE=new URLSearchParams(location.search).get('pd')==='panel'?'panel':'page';
 const LOOKS=[
   {img:'img/look-arch.jpg',cap:'Tuff Tee · Cascade Cargo · Arch Cap',alt:'A woman in a rose tee and grey cargos in a tuff archway'},
   {img:'img/look-stairs.jpg',cap:'Basalt Hoodie · Cascade Cargo · Signal Bag',alt:'A man in a black hoodie sitting on stone stairs'},
@@ -437,7 +599,7 @@ function render(){
   $('notifyTitle').textContent=c.title;$('notifyLabel').textContent=c.label;$('notifyBtn').textContent=c.btn;$('notifyNote').textContent=c.note;
   $('stateMsg').textContent=c.say;
   document.querySelectorAll('#demoSwitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===d.state));
-  renderGrid();update(d);
+  renderGrid();renderPd(true);update(d);
 }
 function update(d){
   if(d.state==='before'){const t=parts(d.next);for(const k of 'DHMS'){const el=$('cd'+k);if(el&&el.textContent!==t[k])el.textContent=t[k]}}
@@ -463,8 +625,8 @@ function renderGrid(){
     const one=p.sizes.length===1;
     if(one&&!picked[p.id])picked[p.id]=p.sizes[0];
     return `<article class="card">
-      <div class="ph"><img src="${p.img}" alt="${esc(p.name)} in ${esc(p.colour.toLowerCase())}"><span class="tag mono">${esc(p.colour)}</span></div>
-      <div class="meta"><h3>${esc(p.name)}</h3><span class="price num">$${p.price}</span></div>
+      <a class="ph open" href="#p/${DETAILS[p.id].slug}" data-open="${p.id}" aria-label="${esc(p.name)}: details, sizes and care"><img src="${p.img}" alt="${esc(p.name)} in ${esc(p.colour.toLowerCase())}"><span class="tag mono">${esc(p.colour)}</span></a>
+      <div class="meta"><h3><a href="#p/${DETAILS[p.id].slug}" data-open="${p.id}">${esc(p.name)}</a></h3><span class="price num">$${p.price}</span></div>
       <p class="desc">${esc(p.desc)}</p>
       <div class="sizes" role="group" aria-label="${esc(p.name)} size">
         ${p.sizes.map(s=>`<button class="size" data-p="${p.id}" data-s="${s}" aria-pressed="${!gone&&picked[p.id]===s}" ${gone||p.soldOut.includes(s)?'disabled aria-label="'+s+', sold out"':''}>${s}</button>`).join('')}
@@ -472,6 +634,72 @@ function renderGrid(){
       ${gone?'<a class="btn dark add" href="#notify">Sold out · join the waitlist</a>':`<button class="btn dark add" data-add="${p.id}" ${picked[p.id]?'':'disabled'}>${picked[p.id]?'Add to bag · '+picked[p.id]:'Pick a size'}</button>`}
     </article>`}).join('');
 }
+let pdId=null,pdDepth=0,pdReturn=null;
+const slide=(g,name,i)=>`<figure class="g-slide"><img src="${g.img}" alt="${i?esc(name)+' worn, '+(g.cap||''):esc(name)}" ${i?'loading="lazy"':''} style="${g.z?`transform-origin:${g.x}% ${g.y}%;transform:scale(${g.z})`:''}">${g.cap?`<figcaption>${g.cap}</figcaption>`:''}</figure>`;
+function pdHTML(id){
+  const p=PRODUCTS.find(x=>x.id===id),d=DETAILS[id],gone=shown==='sold',sz=picked[id];
+  const sizes=Object.keys(d.rows);
+  const table=`<table class="stbl"><thead><tr><th>cm</th>${sizes.map(s=>`<th class="${s===sz?'on':''}${p.soldOut.includes(s)?' gone':''}">${s==='ONE'?'One size':s}</th>`).join('')}</tr></thead>
+    <tbody>${d.cols.map((c,ci)=>`<tr><td>${c}</td>${sizes.map(s=>`<td class="${s===sz?'on':''}">${d.rows[s][ci]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const addBtn=cls=>gone?`<a class="btn dark ${cls}" href="#notify" data-close-pd>Sold out · join the waitlist</a>`
+    :`<button class="btn dark ${cls}" data-add="${id}" ${sz?'':'disabled'}>${sz?'Add to bag · '+(sz==='ONE'?'one size':sz):'Pick a size'}</button>`;
+  return `<div class="pd-bar">
+      ${PD_MODE==='page'?`<button class="pd-back" data-close-pd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Drop 01</button><span class="logo">TUFA</span><button class="bag-btn" data-bag>Bag <span class="count num">${bag.reduce((a,l)=>a+l.q,0)}</span></button>`
+      :`<span class="mono">Drop 01 · ${esc(p.colour)}</span><button class="pd-x" data-close-pd aria-label="Close">×</button>`}
+    </div>
+    <div class="pd-body">
+      <div><div class="gal" id="pdGal" tabindex="0" aria-label="${esc(p.name)} photos">${d.gallery.map((g,i)=>slide(g,p.name,i)).join('')}</div>
+        <div class="pd-dots" aria-hidden="true">${d.gallery.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
+      <div class="pd-info">
+        <div class="chips"><span class="chip ${gone?'':'hot'}">${gone?'Sold out':shown==='live'?'Live now':'Drop 01'}</span><span class="chip">${esc(p.colour)}</span></div>
+        <h2 id="pdTitle">${esc(p.name)}</h2>
+        <div class="pd-price"><b class="num">$${p.price}</b><span class="mono">300 units</span></div>
+        <p>${esc(p.desc)}</p>
+        <div class="pd-size-head"><span class="mono">Size</span>${sizes[0]!=='ONE'?'<button class="linkbtn" data-sg>Size guide</button>':''}</div>
+        <div class="sizes" role="group" aria-label="Size">${p.sizes.map(s=>`<button class="size" data-p="${id}" data-s="${s}" aria-pressed="${!gone&&sz===s}" ${gone||p.soldOut.includes(s)?`disabled aria-label="${s}, sold out"`:''}>${s==='ONE'?'One size':s}</button>`).join('')}</div>
+        ${addBtn('pd-add')}
+        <p class="pd-ship">${gone?'Sold out. Join the waitlist and you hear first if it comes back.':'Ships the day the drop goes live.'} Concept store: nothing is charged or shipped.</p>
+        <div>
+          <details class="acc" id="pdSize" ${sizes[0]==='ONE'?'open':''}><summary>${sizes[0]==='ONE'?'Measurements':'Size guide'}<i>+</i></summary><div class="in"><p class="fit">${esc(d.fit)}</p>${table}</div></details>
+          <details class="acc"><summary>Fabric<i>+</i></summary><div class="in"><ul>${d.fabric.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></details>
+          <details class="acc"><summary>Care<i>+</i></summary><div class="in"><ul>${d.care.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></details>
+        </div>
+      </div>
+      <div class="ctl"><h3>Complete the look</h3><div class="ctl-row">${d.look.map(oid=>{const o=PRODUCTS.find(x=>x.id===oid);return `<a class="mini" href="#p/${DETAILS[oid].slug}" data-open="${oid}"><div class="ph"><img src="${o.img}" alt="" loading="lazy"></div><b>${esc(o.name)}</b><span class="num">$${o.price}</span></a>`}).join('')}</div></div>
+    </div>
+    <div class="pd-sticky"><b class="num">$${p.price}</b>${addBtn('')}</div>`;
+}
+function renderPd(keepScroll){
+  if(!pdId)return;const el=$('pd'),top=el.scrollTop,gx=$('pdGal')?$('pdGal').scrollLeft:0;
+  const openAcc=[...el.querySelectorAll('details')].map(d=>d.open);
+  el.innerHTML=pdHTML(pdId);
+  if(keepScroll){el.scrollTop=top;$('pdGal').scrollLeft=gx;el.querySelectorAll('details').forEach((d,i)=>{if(openAcc[i])d.open=true})}
+  const gal=$('pdGal'),dots=el.querySelectorAll('.pd-dots i');
+  gal.addEventListener('scroll',()=>{const w=gal.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(gal).columnGap||0);const i=Math.round(gal.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
+}
+function openPd(id,push){
+  if(!DETAILS[id])return;
+  if(!pdId)pdReturn=document.activeElement;
+  pdId=id;const el=$('pd');el.className='pd '+PD_MODE;
+  if(PRODUCTS.find(x=>x.id===id).sizes.length===1)picked[id]=PRODUCTS.find(x=>x.id===id).sizes[0];
+  renderPd(false);el.hidden=false;el.scrollTop=0;
+  $('pdScrim').hidden=PD_MODE!=='panel';
+  document.documentElement.style.overflow='hidden';
+  const want='#p/'+DETAILS[id].slug;
+  if(location.hash!==want){if(push){history.pushState(null,'',want);pdDepth++}else history.replaceState(null,'',want)}
+  document.title=PRODUCTS.find(x=>x.id===id).name+' · TUFA';
+  requestAnimationFrame(()=>el.querySelector('[data-close-pd]')?.focus({preventScroll:true}));
+}
+function closePd(fromHistory){
+  if(!pdId)return;pdId=null;$('pd').hidden=true;$('pdScrim').hidden=true;document.documentElement.style.overflow='';
+  document.title='TUFA Pink City';
+  if(!fromHistory){const n=pdDepth;pdDepth=0;if(n)history.go(-n);else history.replaceState(null,'',location.pathname+location.search+'#drop')}
+  else pdDepth=Math.max(0,pdDepth-1);
+  if(pdReturn&&document.contains(pdReturn))pdReturn.focus({preventScroll:true});
+}
+function routePd(){const m=location.hash.match(/^#p\/([\w-]+)/);if(m&&BY_SLUG[m[1]]){if(pdId)pdDepth=Math.max(0,pdDepth-1);openPd(BY_SLUG[m[1]],false)}else{pdDepth=0;closePd(true)}}
+addEventListener('popstate',routePd);addEventListener('hashchange',routePd);
+
 function renderStrip(){
   $('strip').innerHTML=LOOKS.map((l,i)=>`<figure><img src="${l.img}" alt="${esc(l.alt)}" loading="lazy"><figcaption><span class="mono">Look 0${i+1}</span><span>${esc(l.cap)}</span></figcaption></figure>`).join('');
 }
@@ -490,21 +718,26 @@ function openBag(){$('scrim').hidden=false;$('drawer').hidden=false;$('closeBag'
 function closeBag(){$('scrim').hidden=true;$('drawer').hidden=true;$('checkoutMsg').textContent='';$('bagBtn').focus()}
 
 document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openPd(o.dataset.open,true);return}
+  if(e.target.closest('[data-close-pd]')){const a=e.target.closest('a[href="#notify"]');closePd(false);if(a){e.preventDefault();setTimeout(()=>$('notify').scrollIntoView({behavior:'smooth'}),60)}return}
+  if(e.target.closest('[data-bag]')){openBag();return}
+  if(e.target.closest('[data-sg]')){const d=$('pdSize');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});return}
   const s=e.target.closest('.size');
-  if(s){picked[s.dataset.p]=s.dataset.s;renderGrid();return}
+  if(s){picked[s.dataset.p]=s.dataset.s;renderGrid();renderPd(true);return}
   const a=e.target.closest('[data-add]');
-  if(a){const id=a.dataset.add,sz=picked[id];if(!sz)return;const l=bag.find(x=>x.id===id&&x.s===sz);l?l.q++:bag.push({id,s:sz,q:1});save();renderBag();openBag();return}
+  if(a){const id=a.dataset.add,sz=picked[id];if(!sz)return;const l=bag.find(x=>x.id===id&&x.s===sz);l?l.q++:bag.push({id,s:sz,q:1});save();renderBag();renderPd(true);openBag();return}
   const inc=e.target.closest('[data-inc]');if(inc){bag[+inc.dataset.inc].q++;save();renderBag();return}
   const dec=e.target.closest('[data-dec]');if(dec){const i=+dec.dataset.dec;bag[i].q--;if(bag[i].q<=0)bag.splice(i,1);save();renderBag();return}
 });
-$('bagBtn').onclick=openBag;$('closeBag').onclick=closeBag;$('scrim').onclick=closeBag;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeBag()});
+$('bagBtn').onclick=openBag;$('closeBag').onclick=closeBag;$('scrim').onclick=closeBag;$('pdScrim').onclick=()=>closePd(false);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('drawer').hidden)closeBag();else if(pdId)closePd(false)});
 $('checkout').onclick=()=>{$('checkoutMsg').textContent=bag.length?'Checkout is switched off: TUFA is a concept store, so nothing is charged or shipped.':'Add a piece first.'};
 $('notifyForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('email').value.trim();
   $('notifyNote').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?COPY[shown].ok:'Enter a valid email address.';
 });
-render();renderStrip();renderBag();
+render();renderStrip();renderBag();routePd();
 </script>
 </body>
 </html>
