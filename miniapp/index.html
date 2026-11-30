@@ -177,7 +177,7 @@ body:not(.in-tg) .app{top:var(--head)}
     <div class="hero">
       <img src="img/look-arch.jpg" alt="A model in a dusty rose tee under a pink stone arch">
       <div class="in">
-        <div class="chips"><span class="chip hot">Drop 01</span><span class="chip">07.11 · 20:00</span></div>
+        <div class="chips"><span class="chip hot">Drop 01</span><span class="chip" id="dropDate">Friday · 20:00</span></div>
         <h1>Pink<br>City</h1>
         <div class="cd" aria-label="Time until the drop"><div><b id="cdD">07</b><span>DAYS</span></div><div><b id="cdH">00</b><span>HRS</span></div><div><b id="cdM">00</b><span>MIN</span></div><div><b id="cdS">00</b><span>SEC</span></div></div>
       </div>
@@ -204,7 +204,16 @@ const PRODUCTS=[
   {id:'arch',name:'Arch Cap',colour:'Washed black',price:40,img:'img/product-cap.jpg',desc:'Unstructured six-panel canvas with a signal-orange tab.',sizes:['ONE'],soldOut:[]},
   {id:'signal',name:'Signal Bag',colour:'Signal orange',price:75,img:'img/product-bag.jpg',desc:'Technical nylon crossbody for keys, phone and the rest.',sizes:['ONE'],soldOut:[]},
 ];
-const DROP=Date.UTC(2026,10,7,16,0,0); // 07.11, 20:00 Yerevan
+// Drop time rolls forward: always the next Friday, 20:00 in Yerevan (UTC+4, no daylight saving)
+const YER=4*36e5;
+function nextDrop(now){
+  const d=new Date(now+YER),add=(5-d.getUTCDay()+7)%7;
+  let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+add,20)-YER;
+  if(t<=now)t+=7*864e5;
+  return t;
+}
+let DROP=nextDrop(Date.now());
+const dropDate=()=>{const d=new Date(DROP+YER);return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tg=window.Telegram&&Telegram.WebApp;
@@ -247,6 +256,8 @@ function renderGrid(){
     <h3>${esc(p.name)}</h3><div class="meta"><span class="mono">${esc(p.colour)}</span><span class="price num">${money(p.price)}</span></div></button>`).join('');
 }
 function tick(){
+  if(DROP<=Date.now())DROP=nextDrop(Date.now());
+  $('dropDate').textContent=dropDate()+' · 20:00';
   let s=Math.max(0,Math.floor((DROP-Date.now())/1000));
   const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
   [['cdD',d],['cdH',h],['cdM',m],['cdS',s]].forEach(([k,v])=>$(k).textContent=String(v).padStart(2,'0'));
@@ -258,13 +269,13 @@ function openProduct(id){
   const v=$('product');
   v.innerHTML=`<div class="pimg"><img src="${current.img}" alt="${esc(current.name)}"><div class="dots"><i class="on"></i><i></i><i></i></div></div>
   <div class="pbody">
-    <div class="chips"><span class="chip">Drop 01</span><span class="chip">Ships 07.11</span></div>
+    <div class="chips"><span class="chip">Drop 01</span><span class="chip">Ships ${dropDate()}</span></div>
     <h2>${esc(current.name)}</h2>
     <div class="prow"><span class="mono">${esc(current.colour)}</span><span class="pr num">${money(current.price)}</span></div>
     <p>${esc(current.desc)}</p>
     <div class="prow"><span class="mono">Size</span><span class="mono" style="text-decoration:underline">Size guide</span></div>
     <div class="sizes">${current.sizes.map(s=>`<button class="size${picked===s?' on':''}" data-s="${s}" ${current.soldOut.includes(s)?`disabled aria-label="${s}, sold out"`:''}>${s}</button>`).join('')}</div>
-    <div class="note">📦 <span>Pick a size today, it ships on drop day: <b>07.11</b></span></div>
+    <div class="note">📦 <span>Pick a size today, it ships on drop day: <b>${dropDate()}</b></span></div>
   </div>`;
   v.hidden=false;v.scrollTop=0;
   anim(v,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],340);
@@ -291,7 +302,7 @@ function renderBag(){
   $('bag').innerHTML=`<span class="handle"></span><h2>Your bag</h2>
   ${bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><span class="mono">${esc(p.colour)} · ${l.size}</span>
     <div class="step"><button data-dec="${i}" aria-label="One less">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more">+</button></div></div><span class="amt num">${money(p.price*l.q)}</span></div>`}).join('')}
-  <div class="sum"><div><span>Subtotal</span><span class="num">${money(total())}</span></div><div><span>Courier in Yerevan</span><span>Free</span></div><div><span>Ships</span><span>07.11, drop day</span></div><div class="tot"><span>Total</span><span class="num">${money(total())}</span></div></div>`;
+  <div class="sum"><div><span>Subtotal</span><span class="num">${money(total())}</span></div><div><span>Courier in Yerevan</span><span>Free</span></div><div><span>Ships</span><span>${dropDate()}, drop day</span></div><div class="tot"><span>Total</span><span class="num">${money(total())}</span></div></div>`;
 }
 function openBag(){
   const t=$('toast');t.getAnimations().forEach(a=>a.cancel());t.hidden=true;
@@ -320,7 +331,7 @@ async function checkout(){
   // demo: draw Telegram's sheet
   const first=PRODUCTS.find(p=>p.id===bag[0].id);
   $('pay').innerHTML=`<div class="ph"><span>Checkout</span><button aria-label="Close"><svg width="12" height="12" viewBox="0 0 24 24" stroke="#8A8A8E" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <div class="item"><img src="${first.img}" alt=""><div><b>TUFA · Drop 01</b><span>${items()} items · ships 07.11</span></div></div>
+  <div class="item"><img src="${first.img}" alt=""><div><b>TUFA · Drop 01</b><span>${items()} items · ships ${dropDate()}</span></div></div>
   <div class="rows">
     <div><svg viewBox="0 0 24 24" fill="none" stroke="#2AABEE" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span>Payment method<small>Card •••• 4242</small></span><span style="color:#C7C7CC">›</span></div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="#2AABEE" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Shipping address<small>Abovyan St 12, Yerevan</small></span><span style="color:#C7C7CC">›</span></div>
@@ -342,11 +353,11 @@ function confirmed(){
     <div class="okc" id="okc"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#151413" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <span class="mono">Order T-0107</span>
     <h2>You're<br>in.</h2>
-    <p>${names} ship on 07.11 at 20:00, the moment the drop goes live.</p>
+    <p>${names} ship on ${dropDate()} at 20:00, the moment the drop goes live.</p>
     <div class="tl">
       <div><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1ECE6" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Paid<b>NOW</b></div>
       <div><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1ECE6" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Sizes held for you<b>NOW</b></div>
-      <div><i class="wait"></i>Ships with the drop<b>07.11 · 20:00</b></div>
+      <div><i class="wait"></i>Ships with the drop<b>${dropDate()} · 20:00</b></div>
     </div>
     <div class="bot"><div class="who"><i>T</i><span style="font-size:13px;font-weight:600">TUFA bot</span></div><div class="msg">Order T-0107 is confirmed ✓ I'll message you here when it ships.</div></div>
   </div>`;

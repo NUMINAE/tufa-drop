@@ -195,7 +195,7 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
       <div class="drop-label">
         <span class="chip hot">Drop 01</span>
         <span class="chip">Yerevan</span>
-        <span class="chip num" id="dropDate">07.11 · 20:00</span>
+        <span class="chip num" id="dropDate">Friday · 20:00</span>
       </div>
       <h1 id="heroTitle">Pink<br>City</h1>
       <div class="hero-row">
@@ -292,15 +292,28 @@ const LOOKS=[
   {img:'img/look-duo.jpg',cap:'The full drop, on the street',alt:'Two friends walking along a pink stone wall'},
   {img:'img/look-detail.jpg',cap:'Signal Bag · Basalt Hoodie',alt:'Close-up of an orange bag strap over a black hoodie'},
 ];
-// Drop time: 7 November 2026, 20:00 Yerevan (UTC+4)
-const DROP=Date.UTC(2026,10,7,16,0,0);
+// Drop time rolls forward: always the next Friday, 20:00 in Yerevan (UTC+4, no daylight saving)
+const YER=4*36e5;
+function nextDrop(now){
+  const d=new Date(now+YER),add=(5-d.getUTCDay()+7)%7;
+  let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+add,20)-YER;
+  if(t<=now)t+=7*864e5;
+  return t;
+}
+let DROP=nextDrop(Date.now());
+const dropDate=()=>{const d=new Date(DROP+YER);return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 
-$('ticker').innerHTML=Array(2).fill(['DROP 01 <b>PINK CITY</b>','07.11 · 20:00 YEREVAN','FIVE PIECES · 300 UNITS EACH','EARLY ACCESS OPEN','FREE SHIPPING OVER $150']).flat().map(t=>`<span>${t}</span>`).join('');
+function showDate(){
+  $('dropDate').textContent=dropDate()+' · 20:00';
+  $('ticker').innerHTML=Array(2).fill(['DROP 01 <b>PINK CITY</b>',dropDate()+' · 20:00 YEREVAN','FIVE PIECES · 300 UNITS EACH','EARLY ACCESS OPEN','FREE SHIPPING OVER $150']).flat().map(t=>`<span>${t}</span>`).join('');
+}
+showDate();
 
 function tick(){
+  if(DROP<=Date.now()){DROP=nextDrop(Date.now());showDate()}
   let d=Math.max(0,DROP-Date.now());
   const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
   $('cdD').textContent=pad(D);$('cdH').textContent=pad(H);$('cdM').textContent=pad(M);$('cdS').textContent=pad(S);
