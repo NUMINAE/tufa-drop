@@ -53,6 +53,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ticker-track{display:inline-flex;gap:48px;padding-block:9px;animation:tick 38s linear infinite}
 .ticker-track span{font-family:var(--mono);font-size:11px;letter-spacing:.12em}
 .ticker-track b{color:var(--signal);font-weight:500}
+.ticker-track i{font-style:normal}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* header */
@@ -67,15 +68,22 @@ nav a:hover{color:var(--tuff-deep)}
 @media (max-width:760px){nav{display:none}}
 
 /* hero */
-.hero{position:relative;min-height:min(92svh,980px);display:grid;color:var(--bone);background:var(--basalt);overflow:hidden}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero{position:relative;min-height:min(calc(100svh - 100px),980px);display:grid;color:var(--bone);background:var(--basalt);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:filter .6s ease}
+body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.78) contrast(1.05)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,20,19,.05) 30%,rgba(21,20,19,.72) 100%)}
-.hero-inner{position:relative;z-index:1;align-self:end;padding-block:48px 40px;display:grid;gap:28px}
+.hero-inner{position:relative;z-index:1;align-self:end;width:100%;padding-block:40px 88px;display:grid;gap:26px}
 .drop-label{display:flex;flex-wrap:wrap;gap:10px}
 .chip{border:1px solid rgba(241,236,230,.5);border-radius:999px;padding:6px 14px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .chip.hot{background:var(--signal);border-color:var(--signal);color:var(--basalt)}
-.hero h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(88px,20vw,300px);line-height:.82;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
-.hero-row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px}
+.chip.out{background:var(--bone);border-color:var(--bone);color:var(--basalt)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero h1{position:relative;width:fit-content;margin:0;font-family:var(--display);font-weight:900;font-size:clamp(88px,min(20vw,calc((100svh - 500px)/1.64)),300px);line-height:.82;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
+.stamp{position:absolute;right:-.34em;top:50%;transform:translateY(-50%) rotate(-9deg);border:.055em solid var(--signal);color:var(--signal);border-radius:.16em;padding:.1em .2em .06em;font-size:.4em;line-height:1;letter-spacing:.02em;white-space:nowrap;background:rgba(21,20,19,.35);backdrop-filter:blur(3px);animation:stamp .32s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{from{opacity:0;transform:translateY(-50%) rotate(-9deg) scale(1.7)}}
+.hero-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.hero-left{display:grid;gap:22px}
 .hero p{margin:0;max-width:46ch;font-size:18px;color:rgba(241,236,230,.86)}
 .countdown{display:flex;gap:10px}
 .cd{min-width:76px;padding:12px 12px 10px;border-radius:16px;background:rgba(21,20,19,.55);border:1px solid rgba(241,236,230,.22);backdrop-filter:blur(6px);text-align:center}
@@ -86,7 +94,56 @@ nav a:hover{color:var(--tuff-deep)}
 .btn.primary{background:var(--signal);color:var(--basalt)}
 .btn.ghost{background:transparent;color:var(--bone);border:1px solid rgba(241,236,230,.55)}
 .btn.dark{background:var(--basalt);color:var(--bone)}
+.btn.bone{background:var(--bone);color:var(--basalt)}
 .btn:hover{transform:translateY(-1px)}
+
+/* drop states: the corner panel of the hero (countdown before, stock while live, result when sold out) */
+.board{width:min(380px,100%);padding:16px 18px 18px;border-radius:22px;background:rgba(21,20,19,.6);border:1px solid rgba(241,236,230,.22);backdrop-filter:blur(8px)}
+.board-top{display:flex;justify-content:space-between;color:rgba(241,236,230,.7)}
+.board-top .sig{color:var(--signal)}
+.board-num{display:flex;align-items:baseline;gap:12px;margin:8px 0 14px}
+.board-num b{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;white-space:nowrap}
+.board-num span{color:rgba(241,236,230,.7);white-space:nowrap}
+.segs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg{display:grid;gap:6px}
+.seg .tr{height:8px;border-radius:99px;background:rgba(241,236,230,.2);overflow:hidden}
+.seg .tr i{display:block;height:100%;border-radius:99px;background:var(--bone);transition:width .6s ease}
+.seg.low .tr i{background:var(--signal)}
+.seg span{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,236,230,.7)}
+.seg.gone span{text-decoration:line-through;opacity:.6}
+.board-note{margin:0;font-size:14px;color:rgba(241,236,230,.8);max-width:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* demo switch: lets a visitor jump between the three drop states */
+.demo-switch{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:4px;background:var(--basalt);color:var(--bone);padding:5px;border-radius:999px;border:1px solid rgba(241,236,230,.16);box-shadow:0 14px 40px -10px rgba(21,20,19,.6);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.demo-switch .lbl{padding:0 10px 0 12px;color:var(--concrete)}
+.demo-switch button{border:0;background:transparent;color:var(--bone);border-radius:999px;padding:9px 14px;font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap}
+.demo-switch button[aria-pressed="true"]{background:var(--bone);color:var(--basalt)}
+.demo-switch button[aria-pressed="true"][data-state="live"]{background:var(--signal)}
+@media (max-width:760px){
+  .chip{font-size:10px;padding:6px 11px;letter-spacing:.08em}
+  .drop-label{gap:8px}
+  .hero::after{background:linear-gradient(180deg,rgba(21,20,19,.18) 0%,rgba(21,20,19,.5) 45%,rgba(21,20,19,.86) 100%)}
+  .hero-inner{padding-block:28px 96px;gap:20px}
+  .hero p{font-size:16px}
+  .hero h1{font-size:clamp(72px,22vw,96px)}
+  .hero-row{flex-direction:column;align-items:stretch;gap:18px}
+  .hero-left{display:contents}
+  .hero .cta-row{order:3}
+  .countdown{width:100%}
+  .cd{min-width:0;flex:1}
+  .board{width:100%}
+  .stamp{right:-1.05em;top:54%}
+}
+@media (max-width:760px) and (max-height:780px){
+  .hero-inner{padding-top:14px;gap:13px}
+  .hero h1{font-size:68px}
+  .hero p{font-size:15px}
+  .hero-row{gap:13px}
+  .board{padding:13px 16px 15px}
+  .board-num{margin:6px 0 11px}
+  .board-num b{font-size:56px}
+}
 
 /* section heads */
 section{padding-block:96px}
@@ -143,7 +200,7 @@ section{padding-block:96px}
 .notify .note{flex-basis:100%;margin:4px 0 0;font-size:13px;color:#3B2A25}
 
 /* footer */
-footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
+footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
 .foot .logo{font-size:72px}
 .foot p{margin:0;max-width:52ch;color:#4A4744;font-size:14px}
@@ -170,7 +227,7 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
 @keyframes slideIn{from{transform:translateX(104%)}}
 .bag-btn .count.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bump{40%{transform:scale(1.45)}}
-@media (prefers-reduced-motion:reduce){.scrim,.drawer,.bag-btn .count{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.scrim,.drawer,.bag-btn .count,.dot,.stamp{animation:none!important}.seg .tr i,.hero img{transition:none}}
 </style>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
@@ -182,7 +239,7 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
       <a href="#drop">Drop 01</a>
       <a href="#lookbook">Lookbook</a>
       <a href="#story">Story</a>
-      <a href="#notify">Notify me</a>
+      <a href="#notify" id="navNotify">Notify me</a>
     </nav>
     <button class="bag-btn" id="bagBtn" aria-label="Open bag">Bag <span class="count num" id="bagCount">0</span></button>
   </div>
@@ -191,33 +248,30 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle" style="padding:0">
     <img src="img/hero.jpg" alt="A model in a rose tee and grey cargo pants stands in a pink tuff stone archway">
-    <div class="wrap hero-inner">
+    <div class="wrap hero-inner" id="heroInner">
       <div class="drop-label">
         <span class="chip hot">Drop 01</span>
         <span class="chip">Yerevan</span>
-        <span class="chip num" id="dropDate">Friday · 20:00</span>
+        <span class="chip num">Friday · 20:00</span>
       </div>
       <h1 id="heroTitle">Pink<br>City</h1>
       <div class="hero-row">
-        <p>Five pieces cut from the colours of a city built in volcanic stone. Heavyweight, washed, made to be worn on the stairs.</p>
-        <div class="countdown" role="timer" aria-live="off" aria-label="Time until the drop">
-          <div class="cd"><b class="num" id="cdD">00</b><span>DAYS</span></div>
-          <div class="cd"><b class="num" id="cdH">00</b><span>HRS</span></div>
-          <div class="cd"><b class="num" id="cdM">00</b><span>MIN</span></div>
-          <div class="cd"><b class="num" id="cdS">00</b><span>SEC</span></div>
+        <div class="hero-left">
+          <p>Five pieces cut from the colours of a city built in volcanic stone. Heavyweight, washed, made to be worn on the stairs.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="#drop">Shop the preview</a>
+            <a class="btn ghost" href="#notify">Get the drop alert</a>
+          </div>
         </div>
       </div>
-      <div class="cta-row">
-        <a class="btn primary" href="#drop">Shop the preview</a>
-        <a class="btn ghost" href="#notify">Get the drop alert</a>
-      </div>
     </div>
+    <p class="sr" id="stateMsg" role="status"></p>
   </section>
 
   <section id="drop" class="wrap" aria-labelledby="dropTitle">
     <div class="head">
       <h2 id="dropTitle">Drop 01</h2>
-      <p>Early access is open. Pick a size, add it to your bag, and it ships the day the drop goes live.</p>
+      <p id="dropLead">Early access is open. Pick a size, add it to your bag, and it ships the day the drop goes live.</p>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -253,9 +307,9 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
     <div class="notify">
       <h2 id="notifyTitle">Don't miss 20:00</h2>
       <form id="notifyForm" novalidate>
-        <label for="email" class="mono" style="flex-basis:100%">Email for the drop alert</label>
+        <label for="email" class="mono" style="flex-basis:100%" id="notifyLabel">Email for the drop alert</label>
         <input id="email" type="email" placeholder="you@email.com" autocomplete="email" required>
-        <button class="btn dark" type="submit">Notify me</button>
+        <button class="btn dark" type="submit" id="notifyBtn">Notify me</button>
         <p class="note" id="notifyNote" role="status">One email when the drop opens. Nothing else.</p>
       </form>
     </div>
@@ -268,6 +322,13 @@ footer{padding-block:56px 40px;border-top:1px solid var(--line);margin-top:96px}
     <p>TUFA is a fictional brand. This concept storefront was designed and built by Numinae Studio to show a streetwear drop end to end: brand, product imagery, lookbook and store. Nothing here is for sale.</p>
   </div>
 </footer>
+
+<div class="demo-switch" id="demoSwitch" role="group" aria-label="Demo: jump between the three drop states">
+  <span class="lbl">Demo</span>
+  <button data-state="before" aria-pressed="false">Before</button>
+  <button data-state="live" aria-pressed="false">Live</button>
+  <button data-state="sold" aria-pressed="false">Sold out</button>
+</div>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Your bag">
@@ -292,33 +353,103 @@ const LOOKS=[
   {img:'img/look-duo.jpg',cap:'The full drop, on the street',alt:'Two friends walking along a pink stone wall'},
   {img:'img/look-detail.jpg',cap:'Signal Bag · Basalt Hoodie',alt:'Close-up of an orange bag strap over a black hoodie'},
 ];
-// Drop time rolls forward: always the next Friday, 20:00 in Yerevan (UTC+4, no daylight saving)
-const YER=4*36e5;
+// The drop runs on a weekly loop so the page never goes stale:
+//   before : countdown to the next Friday, 20:00 in Yerevan (UTC+4, no daylight saving)
+//   live   : the 2 hours after 20:00, stock falling
+//   sold   : until Saturday 20:00, then the next countdown starts
+// The demo switch (or ?state=before|live|sold) overrides the real clock until the page is reloaded.
+const YER=4*36e5,WEEK=7*864e5,LIVE_MS=2*36e5,SOLD_MS=24*36e5,DEMO_LIVE_AT=45*6e4;
 function nextDrop(now){
   const d=new Date(now+YER),add=(5-d.getUTCDay()+7)%7;
   let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+add,20)-YER;
-  if(t<=now)t+=7*864e5;
+  if(t<=now)t+=WEEK;
   return t;
 }
-let DROP=nextDrop(Date.now());
-const dropDate=()=>{const d=new Date(DROP+YER);return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
+// Simulated sales: each piece has 300 units and sells out at its own point in the live window.
+const PIECES=[{id:'basalt',n:'Hoodie',end:.93},{id:'tuff',n:'Tee',end:.86},{id:'cascade',n:'Cargo',end:1},{id:'arch',n:'Cap',end:.74},{id:'signal',n:'Bag',end:.52}];
+const stockAt=ms=>{const x=Math.min(1,Math.max(0,ms/LIVE_MS));return PIECES.map(p=>Math.round(300*Math.pow(1-Math.min(1,x/p.end),1.5)))};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 
-function showDate(){
-  $('dropDate').textContent=dropDate()+' · 20:00';
-  $('ticker').innerHTML=Array(2).fill(['DROP 01 <b>PINK CITY</b>',dropDate()+' · 20:00 YEREVAN','FIVE PIECES · 300 UNITS EACH','EARLY ACCESS OPEN','FREE SHIPPING OVER $150']).flat().map(t=>`<span>${t}</span>`).join('');
+let forced=new URLSearchParams(location.search).get('state');
+if(!['before','live','sold'].includes(forced))forced=null;
+let demoT0=Date.now(),shown=null;
+function drop(){
+  const now=Date.now(),next=nextDrop(now),since=now-(next-WEEK);
+  const real=since<LIVE_MS?'live':since<SOLD_MS?'sold':'before';
+  if(forced==='live'&&real!=='live'&&DEMO_LIVE_AT+now-demoT0>=LIVE_MS)forced='sold';
+  const state=forced||real;
+  return {state,next,since:state==='live'?(real==='live'?since:DEMO_LIVE_AT+now-demoT0):0};
 }
-showDate();
-
-function tick(){
-  if(DROP<=Date.now()){DROP=nextDrop(Date.now());showDate()}
-  let d=Math.max(0,DROP-Date.now());
+const fmt=n=>n.toLocaleString('en-US');
+const dateOf=t=>{const d=new Date(t+YER);return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)};
+function parts(next){
+  let d=Math.max(0,next-Date.now());
   const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
-  $('cdD').textContent=pad(D);$('cdH').textContent=pad(H);$('cdM').textContent=pad(M);$('cdS').textContent=pad(S);
+  return {D:pad(D),H:pad(H),M:pad(M),S:pad(S)};
 }
-tick();setInterval(tick,1000);
+const COPY={
+  before:{p:'Five pieces cut from the colours of a city built in volcanic stone. Heavyweight, washed, made to be worn on the stairs.',
+    a:['Shop the preview','#drop'],b:['Get the drop alert','#notify'],
+    lead:'Early access is open. Pick a size, add it to your bag, and it ships the day the drop goes live.',
+    nav:'Notify me',title:"Don't miss 20:00",label:'Email for the drop alert',btn:'Notify me',note:'One email when the drop opens. Nothing else.',
+    ok:"You'd be on the list. This is a concept store, so your email was not sent anywhere.",say:''},
+  live:{p:'The drop is open. 300 units of each piece, and no restock.',
+    a:['Shop the drop','#drop'],b:['See the lookbook','#lookbook'],
+    lead:'The drop is open. Sizes go fast: pick yours and check out.',
+    nav:'Restock alert',title:'Missed your size?',label:'Email for the restock alert',btn:'Tell me',note:'One email if your size comes back. Nothing else.',
+    ok:"You'd get the restock alert. This is a concept store, so your email was not sent anywhere.",say:'The drop is live.'},
+  sold:{p:'All five pieces went in 2 hours. Join the waitlist and you hear first if a size comes back.',
+    a:['Join the waitlist','#notify'],b:['See the lookbook','#lookbook'],
+    lead:'Drop 01 is sold out. Join the waitlist and you hear first if a size comes back.',
+    nav:'Waitlist',title:'Join the waitlist',label:'Email for the waitlist',btn:'Join the waitlist',note:'One email if a size comes back. Nothing else.',
+    ok:"You'd be on the waitlist. This is a concept store, so your email was not sent anywhere.",say:'Drop 01 is sold out.'}
+};
+function render(){
+  const d=drop(),c=COPY[d.state],date=dateOf(d.next);
+  shown=d.state;document.body.dataset.state=d.state;
+  let chips,board,tick;
+  if(d.state==='before'){
+    const t=parts(d.next);
+    chips=`<span class="chip hot">Drop 01</span><span class="chip">Yerevan</span><span class="chip num">${date} · 20:00</span>`;
+    board=`<div class="countdown" role="timer" aria-live="off" aria-label="Time until the drop">${[['D','DAYS'],['H','HRS'],['M','MIN'],['S','SEC']].map(([k,l])=>`<div class="cd"><b class="num" id="cd${k}">${t[k]}</b><span>${l}</span></div>`).join('')}</div>`;
+    tick=['DROP 01 <b>PINK CITY</b>',date+' · 20:00 YEREVAN','FIVE PIECES · 300 UNITS EACH','EARLY ACCESS OPEN','FREE SHIPPING OVER $150'];
+  }else if(d.state==='live'){
+    chips=`<span class="chip hot"><i class="dot"></i>Live now</span><span class="chip">Yerevan</span><span class="chip num">Opened 20:00</span>`;
+    board=`<div class="board"><div class="board-top"><span class="mono sig"><i class="dot"></i>Live</span><span class="mono">Units left</span></div>
+      <div class="board-num"><b class="num" id="unitsLeft"></b><span class="mono">of 1,500</span></div>
+      <div class="segs">${PIECES.map(p=>`<div class="seg" data-seg="${p.id}"><div class="tr"><i></i></div><span>${p.n}</span></div>`).join('')}</div></div>`;
+    tick=['<b>DROP IS LIVE</b>','<i class="t-left"></i> OF 1,500 UNITS LEFT','NO RESTOCK','300 UNITS EACH','FREE SHIPPING OVER $150'];
+  }else{
+    chips=`<span class="chip out">Sold out</span><span class="chip">Yerevan</span><span class="chip num">Gone in 2 hours</span>`;
+    board=`<div class="board"><div class="board-top"><span class="mono">Drop 01</span><span class="mono">Closed</span></div>
+      <div class="board-num"><b class="num">2 hours</b><span class="mono">to sell out</span></div>
+      <p class="board-note">1,500 units, all gone.</p></div>`;
+    tick=['DROP 01 <b>SOLD OUT</b>','1,500 UNITS · 2 HOURS','WAITLIST OPEN','THANK YOU, YEREVAN'];
+  }
+  $('heroInner').innerHTML=`<div class="drop-label">${chips}</div>
+    <h1 id="heroTitle">Pink<br>City${d.state==='sold'?'<span class="stamp">Sold out</span>':''}</h1>
+    <div class="hero-row"><div class="hero-left"><p>${c.p}</p>
+      <div class="cta-row"><a class="btn ${d.state==='sold'?'bone':'primary'}" href="${c.a[1]}">${c.a[0]}</a><a class="btn ghost" href="${c.b[1]}">${c.b[0]}</a></div></div>${board}</div>`;
+  $('ticker').innerHTML=Array(2).fill(tick).flat().map(t=>`<span>${t}</span>`).join('');
+  $('dropLead').textContent=c.lead;$('navNotify').textContent=c.nav;
+  $('notifyTitle').textContent=c.title;$('notifyLabel').textContent=c.label;$('notifyBtn').textContent=c.btn;$('notifyNote').textContent=c.note;
+  $('stateMsg').textContent=c.say;
+  document.querySelectorAll('#demoSwitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===d.state));
+  renderGrid();update(d);
+}
+function update(d){
+  if(d.state==='before'){const t=parts(d.next);for(const k of 'DHMS'){const el=$('cd'+k);if(el&&el.textContent!==t[k])el.textContent=t[k]}}
+  else if(d.state==='live'){
+    const left=stockAt(d.since),sum=fmt(left.reduce((a,b)=>a+b,0));
+    $('unitsLeft').textContent=sum;
+    document.querySelectorAll('.t-left').forEach(el=>el.textContent=sum);
+    PIECES.forEach((p,i)=>{const el=document.querySelector(`[data-seg="${p.id}"]`);el.firstElementChild.firstElementChild.style.width=left[i]/3+'%';el.classList.toggle('low',left[i]>0&&left[i]<60);el.classList.toggle('gone',left[i]===0)});
+  }
+}
+setInterval(()=>{const d=drop();d.state!==shown?render():update(d)},1000);
+$('demoSwitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;forced=b.dataset.state;demoT0=Date.now();render()});
 
 // bag state
 let bag=[];
@@ -327,6 +458,7 @@ const save=()=>{try{localStorage.setItem('tufa-bag',JSON.stringify(bag))}catch(e
 const picked={};
 
 function renderGrid(){
+  const gone=shown==='sold';
   $('grid').innerHTML=PRODUCTS.map(p=>{
     const one=p.sizes.length===1;
     if(one&&!picked[p.id])picked[p.id]=p.sizes[0];
@@ -335,9 +467,9 @@ function renderGrid(){
       <div class="meta"><h3>${esc(p.name)}</h3><span class="price num">$${p.price}</span></div>
       <p class="desc">${esc(p.desc)}</p>
       <div class="sizes" role="group" aria-label="${esc(p.name)} size">
-        ${p.sizes.map(s=>`<button class="size" data-p="${p.id}" data-s="${s}" aria-pressed="${picked[p.id]===s}" ${p.soldOut.includes(s)?'disabled aria-label="'+s+', sold out"':''}>${s}</button>`).join('')}
+        ${p.sizes.map(s=>`<button class="size" data-p="${p.id}" data-s="${s}" aria-pressed="${!gone&&picked[p.id]===s}" ${gone||p.soldOut.includes(s)?'disabled aria-label="'+s+', sold out"':''}>${s}</button>`).join('')}
       </div>
-      <button class="btn dark add" data-add="${p.id}" ${picked[p.id]?'':'disabled'}>${picked[p.id]?'Add to bag · '+picked[p.id]:'Pick a size'}</button>
+      ${gone?'<a class="btn dark add" href="#notify">Sold out · join the waitlist</a>':`<button class="btn dark add" data-add="${p.id}" ${picked[p.id]?'':'disabled'}>${picked[p.id]?'Add to bag · '+picked[p.id]:'Pick a size'}</button>`}
     </article>`}).join('');
 }
 function renderStrip(){
@@ -370,9 +502,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden
 $('checkout').onclick=()=>{$('checkoutMsg').textContent=bag.length?'Checkout is switched off: TUFA is a concept store, so nothing is charged or shipped.':'Add a piece first.'};
 $('notifyForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('email').value.trim();
-  $('notifyNote').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?"You'd be on the list. This is a concept store, so your email was not sent anywhere.":'Enter a valid email address.';
+  $('notifyNote').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?COPY[shown].ok:'Enter a valid email address.';
 });
-renderGrid();renderStrip();renderBag();
+render();renderStrip();renderBag();
 </script>
 </body>
 </html>
