@@ -167,6 +167,54 @@ section{padding-block:96px}
 .size{min-width:44px;height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;font-family:var(--mono);font-size:11px}
 .size[aria-pressed="true"]{background:var(--basalt);color:var(--bone);border-color:var(--basalt)}
 .size:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.size.out{opacity:.45;text-decoration:line-through;border-style:dashed}
+.size.out[aria-expanded="true"]{opacity:1;border-style:solid;border-color:var(--basalt)}
+.size .wl-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);margin-left:5px;vertical-align:2px}
+.stock-line{margin:-4px 0 0;min-height:18px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#4A4744}
+.stock-line.low{color:#B23A10}
+.stock-line .dot{width:7px;height:7px;margin-right:6px;vertical-align:0}
+.wl-in{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;border-radius:16px;background:rgba(214,154,138,.28)}
+.wl-in label{font-size:13px;font-weight:600}
+.wl-in .wl-row{display:flex;gap:8px;min-width:0}
+.wl-in input{flex:1;min-width:0;height:44px;border-radius:999px;border:1px solid rgba(21,20,19,.25);background:#fff;padding:0 14px;font:inherit;font-size:15px}
+.wl-in .btn{height:44px;padding:0 16px;font-size:14px;flex:none}
+.card .wl-in input{padding:0 12px;font-size:14px}
+.wl-in p{margin:0;font-size:12px;color:#4A4744}
+.wl-in p.ok{color:var(--basalt);font-weight:600}
+.wl-in p.bad{color:#B23A10}
+/* stock per size in the product view, sample A: tiles */
+.pd .sizes.tiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;max-width:440px}
+.pd .sizes.tiles:has(> :only-child){max-width:160px}
+.pd .sizes.tiles .size{height:auto;min-height:74px;border-radius:16px;display:grid;gap:7px;align-content:center;justify-items:start;padding:10px 12px;text-align:left;font-size:13px}
+.pd .sizes.tiles .size b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;letter-spacing:0}
+.pd .sizes.tiles .size .tr{width:100%;height:5px;border-radius:99px;background:rgba(21,20,19,.14);overflow:hidden}
+.pd .sizes.tiles .size .tr i{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .6s ease}
+.pd .sizes.tiles .size small{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:none;white-space:nowrap}
+.pd .sizes.tiles .size.low small{color:#B23A10}
+.pd .sizes.tiles .size[aria-pressed="true"].low small{color:var(--signal)}
+.pd .sizes.tiles .size[aria-pressed="true"] .tr{background:rgba(241,236,230,.25)}
+.pd .sizes.tiles .size.out{text-decoration:none}
+.pd .sizes.tiles .size.out b{text-decoration:line-through}
+/* sample B: rows */
+.srows{display:grid;gap:8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:62px minmax(0,1fr) 132px;gap:12px;align-items:center;font-family:var(--mono);font-size:11px}
+.srow .tr{height:6px;border-radius:99px;background:rgba(21,20,19,.14);overflow:hidden}
+.srow .tr i{display:block;height:100%;border-radius:99px;background:var(--basalt);transition:width .6s ease}
+.srow.low .tr i{background:var(--signal)}
+.srow.low span:last-child{color:#B23A10}
+.srow.out{opacity:.5}
+.srow span:last-child{text-align:right;white-space:nowrap}
+/* bag: sold-out line and early access */
+.line .warn{display:block;margin-top:4px;font-size:12px;color:#B23A10;font-weight:600}
+.ea{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:rgba(214,154,138,.28)}
+.ea label{font-size:13px;font-weight:600}
+.ea .wl-row{display:flex;gap:8px;min-width:0}
+.ea input{flex:1;min-width:0;height:44px;border-radius:999px;border:1px solid rgba(21,20,19,.25);background:#fff;padding:0 14px;font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.co-foot .ea .btn,.ea .btn{width:auto;height:44px;padding:0 18px;font-size:14px;flex:none}
+.ea p{margin:0;font-size:12px;color:#4A4744}
+.ea p.bad{color:#B23A10}
+.ea-ok{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ea-ok::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
 .add{width:100%;justify-content:center}
 .add[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 
@@ -345,6 +393,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 .sum div{display:flex;justify-content:space-between}
 .sum .grand{font-weight:600;font-size:17px;padding-top:6px}
 .co-foot .btn{justify-content:center;width:100%;height:54px;font-size:16px}
+.co-foot .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 .co-note{margin:0;font-size:12px;color:#6F6B67;text-align:center}
 .fld{display:grid;gap:6px}
 .fld label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#4A4744}
@@ -537,11 +586,11 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 
 <script>
 const PRODUCTS=[
-  {id:'basalt',name:'Basalt Hoodie',colour:'Washed black',price:120,img:'img/product-hoodie.jpg',desc:'480 GSM brushed fleece, dropped shoulder, double-layer hood.',sizes:['S','M','L','XL'],soldOut:['S']},
-  {id:'tuff',name:'Tuff Tee',colour:'Dusty rose',price:55,img:'img/product-tee.jpg',desc:'Boxy heavyweight jersey, garment-dyed to the colour of the stone.',sizes:['S','M','L','XL'],soldOut:[]},
-  {id:'cascade',name:'Cascade Cargo',colour:'Concrete grey',price:110,img:'img/product-cargo.jpg',desc:'Wide-leg ripstop with bellows pockets and ankle cords.',sizes:['S','M','L','XL'],soldOut:['XL']},
-  {id:'arch',name:'Arch Cap',colour:'Washed black',price:40,img:'img/product-cap.jpg',desc:'Unstructured six-panel canvas with a signal-orange tab.',sizes:['ONE'],soldOut:[]},
-  {id:'signal',name:'Signal Bag',colour:'Signal orange',price:75,img:'img/product-bag.jpg',desc:'Technical nylon crossbody for keys, phone and the rest.',sizes:['ONE'],soldOut:[]},
+  {id:'basalt',name:'Basalt Hoodie',colour:'Washed black',price:120,img:'img/product-hoodie.jpg',desc:'480 GSM brushed fleece, dropped shoulder, double-layer hood.',sizes:['S','M','L','XL']},
+  {id:'tuff',name:'Tuff Tee',colour:'Dusty rose',price:55,img:'img/product-tee.jpg',desc:'Boxy heavyweight jersey, garment-dyed to the colour of the stone.',sizes:['S','M','L','XL']},
+  {id:'cascade',name:'Cascade Cargo',colour:'Concrete grey',price:110,img:'img/product-cargo.jpg',desc:'Wide-leg ripstop with bellows pockets and ankle cords.',sizes:['S','M','L','XL']},
+  {id:'arch',name:'Arch Cap',colour:'Washed black',price:40,img:'img/product-cap.jpg',desc:'Unstructured six-panel canvas with a signal-orange tab.',sizes:['ONE']},
+  {id:'signal',name:'Signal Bag',colour:'Signal orange',price:75,img:'img/product-bag.jpg',desc:'Technical nylon crossbody for keys, phone and the rest.',sizes:['ONE']},
 ];
 // Detail data: gallery crops come from the product shot and the lookbook photos where the piece is worn.
 // x/y = focus point in %, z = zoom.
@@ -605,8 +654,17 @@ function nextDrop(now){
   return t;
 }
 // Simulated sales: each piece has 300 units and sells out at its own point in the live window.
-const PIECES=[{id:'basalt',n:'Hoodie',end:.93},{id:'tuff',n:'Tee',end:.86},{id:'cascade',n:'Cargo',end:1},{id:'arch',n:'Cap',end:.74},{id:'signal',n:'Bag',end:.52}];
-const stockAt=ms=>{const x=Math.min(1,Math.max(0,ms/LIVE_MS));return PIECES.map(p=>Math.round(300*Math.pow(1-Math.min(1,x/p.end),1.5)))};
+// Stock per size: [units at the drop, point in the 2-hour live window where that size runs out].
+// Hoodie S and Cargo XL went in early access, so they start at 0. Each piece adds up to 300.
+const SIZE_STOCK={
+  basalt:{S:[0,0],M:[90,.7],L:[120,.95],XL:[90,1]},
+  tuff:{S:[60,.4],M:[90,.6],L:[90,.75],XL:[60,.95]},
+  cascade:{S:[70,.9],M:[110,.42],L:[120,1],XL:[0,0]},
+  arch:{ONE:[300,.74]},
+  signal:{ONE:[300,.52]}};
+const PIECES=[{id:'basalt',n:'Hoodie'},{id:'tuff',n:'Tee'},{id:'cascade',n:'Cargo'},{id:'arch',n:'Cap'},{id:'signal',n:'Bag'}];
+const leftAt=(id,sz,ms)=>{const [b,end]=SIZE_STOCK[id][sz];if(!b)return 0;const x=Math.min(1,Math.max(0,ms/LIVE_MS));return Math.round(b*Math.pow(Math.max(0,1-x/end),1.5))};
+const stockAt=ms=>PIECES.map(p=>Object.keys(SIZE_STOCK[p.id]).reduce((a,sz)=>a+leftAt(p.id,sz,ms),0));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -622,6 +680,23 @@ function drop(){
   return {state,next,since:state==='live'?(real==='live'?since:DEMO_LIVE_AT+now-demoT0):0};
 }
 const fmt=n=>n.toLocaleString('en-US');
+// stock for the state on screen right now
+function stockNow(id,sz){const d=drop();return d.state==='sold'?0:d.state==='before'?SIZE_STOCK[id][sz][0]:leftAt(id,sz,d.since)}
+const isOut=(id,sz)=>stockNow(id,sz)===0;
+function stockLabel(id,sz){const n=stockNow(id,sz),st=shown;
+  if(st==='sold')return {t:'Sold out',k:'out'};
+  if(n===0)return {t:SIZE_STOCK[id][sz][0]?'Sold out':'Gone in early access',k:'out'};
+  if(st==='before')return {t:n+' at the drop',k:''};
+  if(n===1)return {t:'Last one',k:'low'};
+  if(n<=5)return {t:'Low: '+n+' left',k:'low'};
+  return {t:n+' left',k:''};}
+const STOCK_UI=new URLSearchParams(location.search).get('stock')==='rows'?'rows':'tiles';
+// waitlist per size and early access, kept on this device only
+let WL=[];try{WL=JSON.parse(localStorage.getItem('tufa-waitlist')||'[]')}catch(e){}
+const onWL=(id,sz)=>WL.includes(id+':'+sz);
+let wlOpen={};// product id -> size with the inline waitlist open
+let EA=false;try{EA=localStorage.getItem('tufa-ea')==='1'}catch(e){}
+const EA_CODE='PINKCITY';
 const dateOf=t=>{const d=new Date(t+YER);return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)};
 function parts(next){
   let d=Math.max(0,next-Date.now());
@@ -631,7 +706,7 @@ function parts(next){
 const COPY={
   before:{p:'Five pieces cut from the colours of a city built in volcanic stone. Heavyweight, washed, made to be worn on the stairs.',
     a:['Shop the preview','#drop'],b:['Get the drop alert','#notify'],
-    lead:'Early access is open. Pick a size, add it to your bag, and it ships the day the drop goes live.',
+    lead:'Fill your bag now. Checkout opens at 20:00, or earlier with an early-access code.',
     nav:'Notify me',title:"Don't miss 20:00",label:'Email for the drop alert',btn:'Notify me',note:'One email when the drop opens. Nothing else.',
     ok:"You'd be on the list. This is a concept store, so your email was not sent anywhere.",say:''},
   live:{p:'The drop is open. 300 units of each piece, and no restock.',
@@ -676,7 +751,7 @@ function render(){
   $('notifyTitle').textContent=c.title;$('notifyLabel').textContent=c.label;$('notifyBtn').textContent=c.btn;$('notifyNote').textContent=c.note;
   $('stateMsg').textContent=c.say;
   document.querySelectorAll('#demoSwitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===d.state));
-  renderGrid();renderPd(true);if(typeof co!=='undefined'&&co.step==='bag')renderBag();update(d);
+  outKey='';renderGrid();renderPd(true);if(typeof co!=='undefined'&&co.step==='bag')renderBag();update(d);refreshStock();
 }
 function update(d){
   if(d.state==='before'){const t=parts(d.next);for(const k of 'DHMS'){const el=$('cd'+k);if(el&&el.textContent!==t[k])el.textContent=t[k]}}
@@ -687,7 +762,7 @@ function update(d){
     PIECES.forEach((p,i)=>{const el=document.querySelector(`[data-seg="${p.id}"]`);el.firstElementChild.firstElementChild.style.width=left[i]/3+'%';el.classList.toggle('low',left[i]>0&&left[i]<60);el.classList.toggle('gone',left[i]===0)});
   }
 }
-setInterval(()=>{const d=drop();d.state!==shown?render():update(d)},1000);
+setInterval(()=>{const d=drop();if(d.state!==shown)render();else{update(d);refreshStock()}},1000);
 $('demoSwitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;forced=b.dataset.state;demoT0=Date.now();render()});
 
 // bag state
@@ -698,6 +773,8 @@ const picked={};
 
 function renderGrid(){
   const gone=shown==='sold';
+  const typed=keepTyped();
+  PRODUCTS.forEach(p=>{if(picked[p.id]&&isOut(p.id,picked[p.id])&&p.sizes.length>1)delete picked[p.id]});
   $('grid').innerHTML=PRODUCTS.map(p=>{
     const one=p.sizes.length===1;
     if(one&&!picked[p.id])picked[p.id]=p.sizes[0];
@@ -706,10 +783,47 @@ function renderGrid(){
       <div class="meta"><h3><a href="#p/${DETAILS[p.id].slug}" data-open="${p.id}">${esc(p.name)}</a></h3><span class="price num">$${p.price}</span></div>
       <p class="desc">${esc(p.desc)}</p>
       <div class="sizes" role="group" aria-label="${esc(p.name)} size">
-        ${p.sizes.map(s=>`<button class="size" data-p="${p.id}" data-s="${s}" aria-pressed="${!gone&&picked[p.id]===s}" ${gone||p.soldOut.includes(s)?'disabled aria-label="'+s+', sold out"':''}>${s}</button>`).join('')}
+        ${p.sizes.map(s=>sizeBtn(p,s,false)).join('')}
       </div>
+      ${stockLineHTML(p)}${wlHTML(p,'c')}
       ${gone?'<a class="btn dark add" href="#notify">Sold out · join the waitlist</a>':`<button class="btn dark add" data-add="${p.id}" ${picked[p.id]?'':'disabled'}>${picked[p.id]?'Add to bag · '+picked[p.id]:'Pick a size'}</button>`}
     </article>`}).join('');
+  restoreTyped(typed);
+}
+// keep half-typed waitlist emails when the grid or product view is redrawn
+function keepTyped(){const t={};document.querySelectorAll('.wl-in input').forEach(i=>{t[i.id]=[i.value,document.activeElement===i]});return t}
+function restoreTyped(t){for(const k in t){const i=document.getElementById(k);if(i){i.value=t[k][0];if(t[k][1])i.focus({preventScroll:true})}}}
+function sizeBtn(p,s,inPd){
+  const out=shown==='sold'||isOut(p.id,s),sel=!out&&picked[p.id]===s,L=stockLabel(p.id,s),name=s==='ONE'?'One size':s;
+  const lbl=out?`${name}, ${L.t.toLowerCase()}. Join the waitlist`:`${name}, ${L.t.toLowerCase()}`;
+  const dot=onWL(p.id,s)?'<i class="wl-dot" aria-hidden="true"></i>':'';
+  if(inPd&&STOCK_UI==='tiles'){const n=stockNow(p.id,s),b=SIZE_STOCK[p.id][s][0]||1;
+    return `<button class="size ${out?'out':''} ${L.k==='low'?'low':''}" data-p="${p.id}" data-s="${s}" aria-pressed="${sel}" ${out?`aria-expanded="${wlOpen[p.id]===s}"`:''} aria-label="${lbl}"><b>${name}${dot}</b><span class="tr"><i data-stkbar="${p.id}:${s}" style="width:${shown==='before'?100:n/b*100}%"></i></span><small data-stk="${p.id}:${s}">${L.t}</small></button>`}
+  return `<button class="size ${out?'out':''}" data-p="${p.id}" data-s="${s}" aria-pressed="${sel}" ${out?`aria-expanded="${wlOpen[p.id]===s}"`:''} aria-label="${lbl}">${name==='One size'&&!inPd?'ONE':name}${dot}</button>`;
+}
+function stockLine(p){
+  if(shown==='sold')return {t:'',k:''};
+  const sz=picked[p.id];
+  if(sz&&!isOut(p.id,sz)){const L=stockLabel(p.id,sz);return {t:(sz==='ONE'?'':sz+' · ')+L.t,k:L.k}}
+  if(shown==='live'){const low=p.sizes.filter(s=>{const n=stockNow(p.id,s);return n>0&&n<=5});if(low.length)return {t:'Low stock: '+low.join(', '),k:'low'}}
+  return {t:'',k:''};
+}
+function stockLineHTML(p){const L=stockLine(p);return `<p class="stock-line ${L.k}" data-sl="${p.id}" aria-live="polite">${L.k==='low'?'<i class="dot"></i>':''}${L.t}</p>`}
+function wlHTML(p,where){
+  const sz=wlOpen[p.id];if(!sz)return '';const name=sz==='ONE'?'':' '+sz,id=`wl-${where}-${p.id}`;
+  if(onWL(p.id,sz))return `<div class="wl-in"><p class="ok">You're on the list for ${esc(p.name)}${name}. Demo: nothing was sent.</p></div>`;
+  return `<form class="wl-in" data-wlf="${p.id}" novalidate><label for="${id}">Tell me if ${esc(p.name)}${name} comes back</label>
+    <div class="wl-row"><input id="${id}" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn dark" type="submit">Tell me</button></div>
+    <p>One email if it's back. Concept store: nothing is sent.</p></form>`;
+}
+// live stock: update labels and bars in place; redraw only when a size runs out
+let outKey='';
+function refreshStock(){
+  const key=PRODUCTS.map(p=>p.sizes.map(s=>isOut(p.id,s)?1:0).join('')).join('|')+shown;
+  if(key!==outKey){const first=!outKey;outKey=key;if(!first){renderGrid();renderPd(true);renderBag()}return}
+  document.querySelectorAll('[data-stk]').forEach(el=>{const [id,sz]=el.dataset.stk.split(':'),L=stockLabel(id,sz);if(el.textContent!==L.t)el.textContent=L.t;el.closest('.size,.srow')?.classList.toggle('low',L.k==='low')});
+  document.querySelectorAll('[data-stkbar]').forEach(el=>{const [id,sz]=el.dataset.stkbar.split(':'),b=SIZE_STOCK[id][sz][0]||1;el.style.width=(shown==='before'?100:stockNow(id,sz)/b*100)+'%'});
+  PRODUCTS.forEach(p=>{const el=document.querySelector(`[data-sl="${p.id}"]`);if(!el)return;const L=stockLine(p),h=(L.k==='low'?'<i class="dot"></i>':'')+L.t;if(el.innerHTML!==h){el.innerHTML=h;el.className='stock-line '+L.k}});
 }
 let pdId=null,pdDepth=0,pdReturn=null,afterClose=null;
 const runAfterClose=()=>{if(!afterClose)return;const f=afterClose;afterClose=null;setTimeout(()=>requestAnimationFrame(f),30)};
@@ -717,7 +831,7 @@ const slide=(g,name,i)=>`<figure class="g-slide"><img src="${g.img}" alt="${i?es
 function pdHTML(id){
   const p=PRODUCTS.find(x=>x.id===id),d=DETAILS[id],gone=shown==='sold',sz=picked[id];
   const sizes=Object.keys(d.rows);
-  const table=`<table class="stbl"><thead><tr><th>cm</th>${sizes.map(s=>`<th class="${s===sz?'on':''}${p.soldOut.includes(s)?' gone':''}">${s==='ONE'?'One size':s}</th>`).join('')}</tr></thead>
+  const table=`<table class="stbl"><thead><tr><th>cm</th>${sizes.map(s=>`<th class="${s===sz?'on':''}${isOut(id,s)?' gone':''}">${s==='ONE'?'One size':s}</th>`).join('')}</tr></thead>
     <tbody>${d.cols.map((c,ci)=>`<tr><td>${c}</td>${sizes.map(s=>`<td class="${s===sz?'on':''}">${d.rows[s][ci]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const addBtn=cls=>gone?`<a class="btn dark ${cls}" href="#notify" data-close-pd>Sold out · join the waitlist</a>`
     :`<button class="btn dark ${cls}" data-add="${id}" ${sz?'':'disabled'}>${sz?'Add to bag · '+(sz==='ONE'?'one size':sz):'Pick a size'}</button>`;
@@ -734,9 +848,11 @@ function pdHTML(id){
         <div class="pd-price"><b class="num">$${p.price}</b><span class="mono">300 units</span></div>
         <p>${esc(p.desc)}</p>
         <div class="pd-size-head"><span class="mono">Size</span>${sizes[0]!=='ONE'?'<button class="linkbtn" data-sg>Size guide</button>':''}</div>
-        <div class="sizes" role="group" aria-label="Size">${p.sizes.map(s=>`<button class="size" data-p="${id}" data-s="${s}" aria-pressed="${!gone&&sz===s}" ${gone||p.soldOut.includes(s)?`disabled aria-label="${s}, sold out"`:''}>${s==='ONE'?'One size':s}</button>`).join('')}</div>
+        <div class="sizes ${STOCK_UI==='tiles'?'tiles':''}" style="--n:${p.sizes.length}" role="group" aria-label="Size">${p.sizes.map(s=>sizeBtn(p,s,true)).join('')}</div>
+        ${STOCK_UI==='rows'&&!gone?`<div class="srows" aria-label="Stock per size">${p.sizes.map(s0=>{const L=stockLabel(id,s0),n=stockNow(id,s0),b=SIZE_STOCK[id][s0][0]||1;return `<div class="srow ${L.k}"><span>${s0==='ONE'?'One size':s0}</span><span class="tr"><i data-stkbar="${id}:${s0}" style="width:${shown==='before'?100:n/b*100}%"></i></span><span data-stk="${id}:${s0}">${L.t}</span></div>`}).join('')}</div>`:''}
+        ${wlHTML(p,'p')}
         ${addBtn('pd-add')}
-        <p class="pd-ship">${gone?'Sold out. Join the waitlist and you hear first if it comes back.':'Ships the day the drop goes live.'} Concept store: nothing is charged or shipped.</p>
+        <p class="pd-ship">${gone?'Sold out. Tap a size to join its waitlist.':shown==='before'?(EA?'Early access is unlocked: you can check out now.':'Checkout opens at 20:00, or earlier with an early-access code.'):'Ships within 2 days of the drop.'} Concept store: nothing is charged or shipped.</p>
         <div>
           <details class="acc" id="pdSize" ${sizes[0]==='ONE'?'open':''}><summary>${sizes[0]==='ONE'?'Measurements':'Size guide'}<i>+</i></summary><div class="in"><p class="fit">${esc(d.fit)}</p>${table}</div></details>
           <details class="acc"><summary>Fabric<i>+</i></summary><div class="in"><ul>${d.fabric.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></details>
@@ -748,9 +864,9 @@ function pdHTML(id){
     <div class="pd-sticky"><b class="num">$${p.price}</b>${addBtn('')}</div>`;
 }
 function renderPd(keepScroll){
-  if(!pdId)return;const el=$('pd'),top=el.scrollTop,gx=$('pdGal')?$('pdGal').scrollLeft:0;
+  if(!pdId)return;const typed=keepTyped();if(picked[pdId]&&isOut(pdId,picked[pdId])&&PRODUCTS.find(x=>x.id===pdId).sizes.length>1)delete picked[pdId];const el=$('pd'),top=el.scrollTop,gx=$('pdGal')?$('pdGal').scrollLeft:0;
   const openAcc=[...el.querySelectorAll('details')].map(d=>d.open);
-  el.innerHTML=pdHTML(pdId);
+  el.innerHTML=pdHTML(pdId);restoreTyped(typed);
   if(keepScroll){el.scrollTop=top;$('pdGal').scrollLeft=gx;el.querySelectorAll('details').forEach((d,i)=>{if(openAcc[i])d.open=true})}
   const gal=$('pdGal'),dots=el.querySelectorAll('.pd-dots i');
   gal.addEventListener('scroll',()=>{const w=gal.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(gal).columnGap||0);const i=Math.round(gal.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
@@ -815,11 +931,13 @@ function renderBag(){
     B.innerHTML=!bag.length?'<p class="empty">Your bag is empty. Pick a size on any piece to add it.</p>'
       :'<div class="lines">'+bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line">
         <img src="${p.img}" alt="">
-        <div><h4>${esc(p.name)}</h4><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>
+        <div><h4>${esc(p.name)}</h4><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>${shown==='live'&&isOut(l.id,l.s)?'<span class="warn">Sold out while in your bag. Remove it to check out.</span>':''}
           <div class="qty"><button data-dec="${i}" aria-label="One fewer ${esc(p.name)}">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more ${esc(p.name)}">+</button></div></div>
         <span class="num">${money(p.price*l.q)}</span></div>`}).join('')+'</div>';
-    const sold=shown==='sold';
-    F.innerHTML=sumHTML()+(bag.length?`<button class="btn primary" data-co="next" ${sold?'disabled':''}>${sold?'Drop 01 is sold out':'Checkout · '+money(subtotal())}</button>
+    const sold=shown==='sold',gone=shown==='live'&&bag.some(l=>isOut(l.id,l.s)),locked=shown==='before'&&!EA;
+    const lbl=sold?'Drop 01 is sold out':gone?'Remove sold-out pieces first':locked?'Checkout opens '+dateOf(drop().next)+' · 20:00':'Checkout · '+money(subtotal())+(shown==='before'?' · early access':'');
+    F.innerHTML=sumHTML()+(bag.length?(locked?`<form class="ea" id="eaForm" novalidate><label for="eaCode">Early-access code</label><div class="wl-row"><input id="eaCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button class="btn dark" type="submit">Unlock</button></div><p>Demo code: <b>PINKCITY</b></p></form>`:shown==='before'?'<span class="ea-ok">Early access unlocked</span>':'')
+      +`<button class="btn primary" data-co="next" ${sold||gone||locked?'disabled':''}>${lbl}</button>
       <p class="co-note">${sold?'Checkout closed when the drop sold out.':'Demo checkout: nothing is charged or shipped.'}</p>`:'');
   }else if(st==='details'){
     B.innerHTML=`<div class="demo-note"><b>Demo</b><span>Your details stay on this device. Nothing is sent anywhere.</span></div>
@@ -850,7 +968,7 @@ function renderBag(){
         <div class="rows">${lines.map(({p,l})=>`<div><span>${l.q} × ${esc(p.name)} ${l.s==='ONE'?'':l.s}</span><span>${money(p.price*l.q)}</span></div>`).join('')}
           <div><span>${esc(SHIP[o.ship].n)}</span><span>${o.shipCost?money(o.shipCost):'Free'}</span></div>
           <div class="t"><span>Total</span><span>${money(o.total)}</span></div></div>
-        <div class="rows"><div><span>${o.ship==='world'?'Ships':'Arrives'}</span><span>${o.ship==='world'?'After '+o.date:o.ship==='pickup'?'From the day after '+o.date:o.date+', 20:00–23:00'}</span></div><div><span>Paid with</span><span>${esc(PAY[o.pay].n)} (demo)</span></div></div>
+        <div class="rows"><div><span>${o.ship==='world'?'Ships':'Arrives'}</span><span>${o.ship==='world'?'After '+o.date:o.ship==='pickup'?'From the day after '+o.date:o.date+', 20:00–23:00'}</span></div><div><span>Paid with</span><span>${esc(PAY[o.pay].n)} (demo)</span></div>${o.ea?'<div><span>Early access</span><span>PINKCITY</span></div>':''}</div>
         <div class="bars" aria-hidden="true"></div></div>`;
     B.innerHTML=`<div class="conf"><p class="lead">Thanks, ${esc(o.name.split(' ')[0])}. Your order is in. A receipt is on its way to ${esc(o.email)}.</p>${card}<div id="mailSlot"></div>
       <p class="co-note">Concept store: nothing was charged, and no email was sent. This is a preview.</p></div>`;
@@ -885,7 +1003,7 @@ function coGo(step){co.step=step;co.errs={};renderBag();$('coBody').scrollTop=0;
 function placeOrder(){
   const d=drop(),no='TF-'+dateOf(d.next).replace('.','')+'-'+String(Math.floor(1000+Math.random()*9000));
   const sub=subtotal(),sc=shipCost();
-  co.order={no,lines:bag.map(l=>({...l})),name:co.name.trim(),email:co.email.trim(),ship:co.ship,pay:co.pay,shipCost:sc,total:sub+sc,date:shipDate(),at:Date.now()};
+  co.order={no,ea:shown==='before',lines:bag.map(l=>({...l})),name:co.name.trim(),email:co.email.trim(),ship:co.ship,pay:co.pay,shipCost:sc,total:sub+sc,date:shipDate(),at:Date.now()};
   try{localStorage.setItem('tufa-order',JSON.stringify(co.order))}catch(e){}
   bag=[];save();co.mailShown=false;coGo('done');renderPd(true);
 }
@@ -897,7 +1015,7 @@ $('drawer').addEventListener('click',e=>{
   const py=e.target.closest('[data-pay]');if(py&&!py.disabled){co.pay=py.dataset.pay;renderBag();return}
   const b=e.target.closest('[data-co]');if(!b)return;
   const a=b.dataset.co;
-  if(a==='next'){if(co.step!=='bag'&&!validate()){renderBag();const f=$('coBody').querySelector('[aria-invalid]');f&&f.focus();return}coGo(STEPS[STEPS.indexOf(co.step)+1])}
+  if(a==='next'){if(co.step==='bag'&&(b.disabled))return;if(co.step!=='bag'&&!validate()){renderBag();const f=$('coBody').querySelector('[aria-invalid]');f&&f.focus();return}coGo(STEPS[STEPS.indexOf(co.step)+1])}
   else if(a==='place'){b.classList.add('busy');b.innerHTML='<span class="spin"></span>Placing order';setTimeout(placeOrder,900)}
   else if(a==='finish'){co.step='bag';co.order=null;closeBag();renderBag()}
 });
@@ -921,14 +1039,27 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-bag]')){openBag();return}
   if(e.target.closest('[data-sg]')){const d=$('pdSize');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});return}
   const s=e.target.closest('.size');
-  if(s){picked[s.dataset.p]=s.dataset.s;renderGrid();renderPd(true);return}
+  if(s){const id=s.dataset.p,sz=s.dataset.s;
+    if(s.classList.contains('out')){wlOpen[id]=wlOpen[id]===sz?undefined:sz;renderGrid();renderPd(true);
+      const scope=s.closest('.pd')?$('pd'):$('grid');requestAnimationFrame(()=>scope.querySelector(`[data-wlf="${id}"] input`)?.focus({preventScroll:true}));return}
+    picked[id]=sz;delete wlOpen[id];renderGrid();renderPd(true);return}
   const a=e.target.closest('[data-add]');
-  if(a){const id=a.dataset.add,sz=picked[id];if(!sz)return;const l=bag.find(x=>x.id===id&&x.s===sz);l?l.q++:bag.push({id,s:sz,q:1});save();renderBag();renderPd(true);openBag();return}
+  if(a){const id=a.dataset.add,sz=picked[id];if(!sz||isOut(id,sz))return;const l=bag.find(x=>x.id===id&&x.s===sz);l?l.q++:bag.push({id,s:sz,q:1});save();renderBag();renderPd(true);openBag();return}
   const inc=e.target.closest('[data-inc]');if(inc){bag[+inc.dataset.inc].q++;save();renderBag();renderPd(true);return}
   const dec=e.target.closest('[data-dec]');if(dec){const i=+dec.dataset.dec;bag[i].q--;if(bag[i].q<=0)bag.splice(i,1);save();renderBag();renderPd(true);return}
 });
 $('bagBtn').onclick=openBag;$('closeBag').onclick=closeBag;$('scrim').onclick=closeBag;$('pdScrim').onclick=()=>closePd(false);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('drawer').hidden)closeBag();else if(pdId)closePd(false)});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-wlf]');
+  if(f){e.preventDefault();const id=f.dataset.wlf,sz=wlOpen[id],v=f.querySelector('input').value.trim(),m=f.querySelector('p');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent='Enter an email like name@example.com.';m.className='bad';f.querySelector('input').focus();return}
+    WL.push(id+':'+sz);try{localStorage.setItem('tufa-waitlist',JSON.stringify(WL))}catch(_){}renderGrid();renderPd(true);return}
+  const ea=e.target.closest('#eaForm');
+  if(ea){e.preventDefault();const v=ea.querySelector('input').value.trim().toUpperCase(),m=ea.querySelector('p');
+    if(v===EA_CODE){EA=true;try{localStorage.setItem('tufa-ea','1')}catch(_){}renderBag();renderPd(true);$('coFoot').querySelector('[data-co="next"]')?.focus()}
+    else{m.innerHTML=v?'That code does not work. The demo code is <b>PINKCITY</b>.':'Enter the code. The demo code is <b>PINKCITY</b>.';m.className='bad';ea.querySelector('input').focus()}}
+});
 $('notifyForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('email').value.trim();
   $('notifyNote').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?COPY[shown].ok:'Enter a valid email address.';
