@@ -231,7 +231,7 @@ body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.75)}
 .bubble .who{font-size:12px;font-weight:600;color:var(--tuff-deep)}
 .bubble time{justify-self:end;font-family:var(--mono);font-size:9px;color:#8E8A85}
 .preview-tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8E8A85}
-/* tracking A: timeline */
+/* tracking: timeline */
 .tl2{display:grid;padding:4px 0}
 .tl2 .st{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
 .tl2 .st::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
@@ -245,17 +245,6 @@ body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.75)}
 .tl2 .tx b{font-size:15px}
 .tl2 .tx small{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#6F6B67}
 .tl2 .todo .tx b{color:#8E8A85;font-weight:500}
-/* tracking B: status board */
-.board{display:grid;gap:12px;padding:16px;border-radius:22px;background:var(--basalt);color:var(--bone)}
-.board .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,236,230,.6)}
-.board .big{font-family:var(--display);font-weight:900;font-size:52px;line-height:.86;text-transform:uppercase;color:var(--signal)}
-.board .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.board .bar i{height:6px;border-radius:99px;background:rgba(241,236,230,.2)}
-.board .bar i.on{background:var(--signal)}
-.board .lbls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:rgba(241,236,230,.6)}
-.board .lbls span.on{color:var(--bone)}
-.board .eta{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid rgba(241,236,230,.18);padding-top:10px}
-.feed{display:grid;gap:8px}
 /* orders list */
 .olist{display:grid;gap:10px;padding:16px 18px}
 .olist h2{margin:0;font-family:var(--display);font-weight:900;font-size:44px;line-height:.86;text-transform:uppercase}
@@ -310,7 +299,6 @@ body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.75)}
 // the page draws look-alikes so the whole flow can be shown and recorded.
 // Payments are a demo only: nothing is charged, there is no payment provider and no server.
 const BOT='TufaDropBot';
-const TRACK_UI=new URLSearchParams(location.search).get('track')==='board'?'board':'timeline';
 const tg=window.Telegram&&Telegram.WebApp;
 const Q=new URLSearchParams(location.search);
 const inTG=!!(tg&&tg.initData)&&!Q.has('demo');
@@ -558,13 +546,7 @@ function renderTrack(fresh){
   const top=`<div class="head"><div><span class="mono">Order</span><div class="no num">${o.no}</div></div><span class="ost ${st<3?'go':''}">${S[st][0]}</span></div>
     ${fresh?`<p class="lead">Thanks${o.name?', '+esc(o.name.split(' ')[0]):''}. Your order is in.</p>`:''}`;
   let body;
-  if(TRACK_UI==='board'){
-    body=`<div class="board"><span class="k">Status</span><div class="big">${S[st][0]}</div>
-      <div class="bar">${S.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
-      <div class="lbls">${S.map((s,i)=>`<span class="${i<=st?'on':''}">${s[0]}</span>`).join('')}</div>
-      <div class="eta"><span>${st<3?'Next: '+S[st+1][0].toLowerCase():'Done'}</span><span>${st<3?stageWhen(o,st+1):stageWhen(o,3)}</span></div></div>
-      ${skip}<span class="preview-tag">Messages from the bot (preview, not sent)</span><div class="feed">${msgs}</div>${itemsHTML}`;
-  }else{
+  {
     body=`<div class="tl2">${S.map((s,i)=>`<div class="st ${i<st?'done':i===st?'now done':'todo'}"><span class="ic">${i<=st?ICON:''}</span><div class="tx"><b>${s[0]}</b><small>${i<=st?stageWhen(o,i):stageWhen(o,i)?'Expected '+stageWhen(o,i).toLowerCase():''}</small>
       ${i===st?`<div class="bubble"><span class="who">TUFA Drop</span><span>${s[1]}${i===0?` Order ${o.no}.`:''}</span><time>${stageWhen(o,i)}</time></div><span class="preview-tag">Bot message preview, not sent</span>`:''}</div></div>`).join('')}</div>
       ${skip}${itemsHTML}`;

@@ -153,6 +153,14 @@ section{padding-block:96px}
 
 /* products */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.tg-band{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 20px;align-items:center;padding:20px 24px;border-radius:24px;background:var(--basalt);color:var(--bone)}
+.tg-band .tg-ic{width:52px;height:52px;border-radius:16px;background:var(--signal);color:var(--basalt);display:grid;place-items:center}
+.tg-band .tg-ic svg{width:26px;height:26px}
+.tg-band h3{margin:0;font-family:var(--display);font-weight:900;font-size:32px;line-height:.95;text-transform:uppercase}
+.tg-band p{margin:4px 0 0;color:rgba(241,236,230,.75);font-size:14px;max-width:56ch}
+.tg-band .btn{background:var(--bone);color:var(--basalt);white-space:nowrap}
+.tg-band .tg-alt{grid-column:2/-1;justify-self:end;margin-top:-8px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(241,236,230,.7)}
+@media (max-width:700px){.tg-band{grid-template-columns:auto minmax(0,1fr);padding:18px}.tg-band .btn{grid-column:1/-1;justify-content:center}.tg-band .tg-alt{grid-column:1/-1;justify-self:center;margin-top:0}}
 @media (min-width:1180px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;gap:14px;min-width:0}
 .card .ph{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--tuff)}
@@ -474,6 +482,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
       <a href="#lookbook">Lookbook</a>
       <a href="#story">Story</a>
       <a href="#notify" id="navNotify">Notify me</a>
+      <a href="https://t.me/TufaDropBot?startapp" target="_blank" rel="noopener">Telegram</a>
     </nav>
     <button class="bag-btn" id="bagBtn" aria-label="Open bag">Bag <span class="count num" id="bagCount">0</span></button>
   </div>
@@ -508,6 +517,12 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
       <p id="dropLead">Early access is open. Pick a size, add it to your bag, and it ships the day the drop goes live.</p>
     </div>
     <div class="grid" id="grid"></div>
+    <aside class="tg-band" aria-labelledby="tgTitle">
+      <span class="tg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM8.6 14.1l9.9-6.2c.5-.3.9-.1.5.2l-8.5 7.7-.3 3.6-1.6-5.3z"/></svg></span>
+      <div><h3 id="tgTitle">The drop in Telegram</h3><p>Same drop, same stock, plus order tracking. Opens as a Mini App in @TufaDropBot. Demo: nothing is charged.</p></div>
+      <a class="btn dark" href="https://t.me/TufaDropBot?startapp" target="_blank" rel="noopener">Open in Telegram</a>
+      <a class="tg-alt" href="miniapp/?demo">No Telegram? Try it in the browser</a>
+    </aside>
   </section>
 
   <section id="lookbook" class="look" aria-labelledby="lookTitle">
