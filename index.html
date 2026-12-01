@@ -398,7 +398,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 .mail-b p{margin:0}
 .mail-tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6B67;text-align:center}
 
-/* confirmation style A: receipt */
+/* order confirmation: receipt */
 .rcpt{position:relative;background:var(--tuff);border-radius:22px 22px 0 0;padding:20px 20px 26px;display:grid;gap:12px;
   -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle 7px at 50% 0,transparent 98%,#000) bottom/18px 10px repeat-x;
   mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle 7px at 50% 0,transparent 98%,#000) bottom/18px 10px repeat-x}
@@ -413,21 +413,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 .rcpt.in{animation:print .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}}
 
-/* confirmation style B: stamp */
-.stmp{position:relative;border-radius:24px;background:var(--basalt);color:var(--bone);padding:22px 20px;display:grid;gap:10px;overflow:hidden}
-.stmp .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,236,230,.65)}
-.stmp .no{font-family:var(--display);font-weight:900;font-size:clamp(58px,17vw,84px);line-height:.85;color:var(--signal);letter-spacing:-.01em}
-.stmp .pill{position:absolute;right:16px;top:14px;transform:rotate(8deg);border:2px solid var(--bone);border-radius:10px;padding:5px 9px 3px;font-family:var(--display);font-weight:900;font-size:17px;line-height:1;text-transform:uppercase}
-.stmp .no{margin-top:6px}
-.stmp.in .pill{animation:stamp2 .4s .5s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes stamp2{from{opacity:0;transform:rotate(8deg) scale(2)}}
-.stmp .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border-top:1px solid rgba(241,236,230,.2);padding-top:12px;font-size:13px}
-.stmp .meta small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,236,230,.6);margin-bottom:3px}
-.stmp-lines{display:grid;gap:10px}
-.stmp-lines .l{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
-.stmp-lines img{width:48px;height:60px;border-radius:10px;object-fit:cover;background:var(--tuff)}
-.stmp-lines .grand{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-weight:600}
-@media (prefers-reduced-motion:reduce){.mail-toast.in,.mail.in,.rcpt.in,.stmp.in .pill,.spin{animation:none!important}.hold.holding i{transition:none}}
+@media (prefers-reduced-motion:reduce){.mail-toast.in,.mail.in,.rcpt.in,.spin{animation:none!important}.hold.holding i{transition:none}}
 .scrim:not([hidden]){animation:fadeIn .3s ease both}
 .drawer:not([hidden]){animation:slideIn .42s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fadeIn{from{opacity:0}}
@@ -798,7 +784,6 @@ function renderStrip(){
 }
 // ---------- bag + checkout (all inside the drawer) ----------
 // Nothing is charged, sent or shipped: the order is only kept on this device (localStorage 'tufa-order').
-const CO_STYLE=new URLSearchParams(location.search).get('co')==='stamp'?'stamp':'receipt';
 const SHIP={courier:{n:'Yerevan courier',d:'Drop night, 20:00 to 23:00',p:sub=>sub>=150?0:5},
             pickup:{n:'Pickup at the TUFA stairs',d:'Pop-up at the foot of the Cascade, from the next day',p:()=>0},
             world:{n:'Worldwide',d:'5 to 9 days after the drop',p:()=>25}};
@@ -859,19 +844,14 @@ function renderBag(){
   }else if(st==='done'){
     const o=co.order;
     const lines=o.lines.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return {p,l}});
-    const card=CO_STYLE==='receipt'?`<div class="rcpt in">
+    const card=`<div class="rcpt in">
         <div class="top"><span class="logo">TUFA</span><span class="ok">Paid · demo</span></div>
         <div><span class="mono">Order</span><div class="no num">${o.no}</div></div>
         <div class="rows">${lines.map(({p,l})=>`<div><span>${l.q} × ${esc(p.name)} ${l.s==='ONE'?'':l.s}</span><span>${money(p.price*l.q)}</span></div>`).join('')}
           <div><span>${esc(SHIP[o.ship].n)}</span><span>${o.shipCost?money(o.shipCost):'Free'}</span></div>
           <div class="t"><span>Total</span><span>${money(o.total)}</span></div></div>
         <div class="rows"><div><span>${o.ship==='world'?'Ships':'Arrives'}</span><span>${o.ship==='world'?'After '+o.date:o.ship==='pickup'?'From the day after '+o.date:o.date+', 20:00–23:00'}</span></div><div><span>Paid with</span><span>${esc(PAY[o.pay].n)} (demo)</span></div></div>
-        <div class="bars" aria-hidden="true"></div></div>`
-     :`<div class="stmp in"><span class="pill">${o.pay==='cod'?'Placed':'Paid'}</span>
-        <span class="k">Order number</span><div class="no num">${o.no.replace('TF-','')}</div>
-        <div class="meta"><div><small>${o.ship==='world'?'Ships':'Arrives'}</small>${o.ship==='pickup'?'Pickup, day after '+o.date:o.date}</div><div><small>Total</small>${money(o.total)} · demo</div><div><small>Delivery</small>${esc(SHIP[o.ship].n)}</div><div><small>Payment</small>${esc(PAY[o.pay].n)}</div></div></div>
-       <div class="stmp-lines">${lines.map(({p,l})=>`<div class="l"><img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><br><span class="mono">${l.s==='ONE'?'one size':l.s} · ×${l.q}</span></span><span class="num">${money(p.price*l.q)}</span></div>`).join('')}
-        <div class="grand"><span>Total</span><span class="num">${money(o.total)}</span></div></div>`;
+        <div class="bars" aria-hidden="true"></div></div>`;
     B.innerHTML=`<div class="conf"><p class="lead">Thanks, ${esc(o.name.split(' ')[0])}. Your order is in. A receipt is on its way to ${esc(o.email)}.</p>${card}<div id="mailSlot"></div>
       <p class="co-note">Concept store: nothing was charged, and no email was sent. This is a preview.</p></div>`;
     F.innerHTML=`<button class="btn dark" data-co="finish">Back to the drop</button>`;
