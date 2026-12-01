@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TUFA Mini App</title>
-<meta name="description" content="TUFA Drop 01 rebuilt as a Telegram Mini App: catalogue, sizes, bag and checkout inside a chat. A concept by Numinae Studio.">
+<meta name="description" content="TUFA Drop 01 as a Telegram Mini App: live drop, stock per size, demo checkout and order tracking inside Telegram. A made-up brand by Numinae; nothing is for sale.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TUFA · Telegram Mini App">
-<meta property="og:description" content="TUFA Drop 01 rebuilt as a Telegram Mini App: catalogue, sizes, bag and checkout inside a chat. A concept by Numinae Studio.">
+<meta property="og:description" content="TUFA Drop 01 as a Telegram Mini App: live drop, stock per size, demo checkout and order tracking inside Telegram. A made-up brand by Numinae; nothing is for sale.">
 <meta property="og:url" content="https://numinae.github.io/tufa-drop/miniapp/">
 <meta property="og:image" content="https://numinae.github.io/tufa-drop/img/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TUFA · Telegram Mini App">
-<meta name="twitter:description" content="TUFA Drop 01 rebuilt as a Telegram Mini App: catalogue, sizes, bag and checkout inside a chat. A concept by Numinae Studio.">
+<meta name="twitter:description" content="TUFA Drop 01 as a Telegram Mini App: live drop, stock per size, demo checkout and order tracking inside Telegram. A made-up brand by Numinae; nothing is for sale.">
 <meta name="twitter:image" content="https://numinae.github.io/tufa-drop/img/hero.jpg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="../shared/drop-core.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
 <style>
 /* TUFA Drop 01 as a Telegram Mini App.
@@ -60,7 +61,7 @@ body:not(.in-tg) .app{top:var(--head)}
 .logo{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;letter-spacing:.02em}
 .bag-pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;border-radius:999px;background:var(--basalt);color:var(--bone)}
 .bag-pill .count{min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--signal);color:var(--basalt);font-family:var(--mono);font-size:10px}
-.hero{position:relative;margin:0 16px;height:292px;border-radius:24px;overflow:hidden;color:var(--bone);background:var(--basalt)}
+.hero{position:relative;margin:0 16px;height:300px;border-radius:24px;overflow:hidden;color:var(--bone);background:var(--basalt)}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,20,19,0) 35%,rgba(21,20,19,.78))}
 .hero .in{position:absolute;inset:auto 16px 16px;z-index:1;display:grid;gap:10px}
@@ -100,9 +101,21 @@ body:not(.in-tg) .app{top:var(--head)}
 .prow .pr{font-family:var(--display);font-weight:700;font-size:30px;line-height:1}
 .pbody p{margin:0;color:#4A4744;font-size:14px}
 .sizes{display:flex;gap:8px}
-.size{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--line);font-family:var(--mono);font-size:13px;display:grid;place-items:center;background:var(--paper)}
+/* size tiles with stock (same idea as the drop page) */
+.sizes{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+.size{min-width:0;min-height:70px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);display:grid;gap:6px;align-content:start;justify-items:start;padding:9px 10px;text-align:left;overflow:hidden}
+.size b{font-family:var(--display);font-weight:700;font-size:21px;line-height:1}
+.size .tr{width:100%;height:4px;border-radius:99px;background:rgba(21,20,19,.14);overflow:hidden}
+.size .tr i{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .6s ease}
+.size small{font-family:var(--mono);font-size:9px;line-height:1.3;letter-spacing:.02em;overflow-wrap:anywhere}
+.size.low small{color:#B23A10}
 .size.on{background:var(--basalt);border-color:var(--basalt);color:var(--bone)}
-.size:disabled{color:#B5AFA9;background:transparent;text-decoration:line-through;cursor:default}
+.size.on.low small{color:var(--signal)}
+.size.on .tr{background:rgba(241,236,230,.25)}
+.size.out{opacity:.5;border-style:dashed;background:transparent}
+.size.out b{text-decoration:line-through}
+.size.out.open{opacity:1;border-style:solid;border-color:var(--basalt)}
+.size .wl-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);margin-left:4px;vertical-align:3px}
 .note{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:13px}
 .note b{color:var(--tuff-deep);font-weight:600}
 
@@ -122,49 +135,146 @@ body:not(.in-tg) .app{top:var(--head)}
 .sum div{display:flex;justify-content:space-between}
 .sum .tot{font-weight:600;font-size:16px}
 
-/* Telegram's native payment sheet, drawn for the demo */
-.pay{position:absolute;inset:auto 0 0;z-index:31;box-shadow:0 -10px 40px rgba(0,0,0,.18);background:#fff;border-radius:22px 22px 0 0;padding:12px 16px 22px;font-family:-apple-system,'Segoe UI',system-ui,var(--body);color:#000;display:grid;gap:12px}
-.pay .ph{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px}
-.pay .ph button{width:30px;height:30px;border-radius:999px;background:#F1F1F4;display:grid;place-items:center}
-.pay .item{display:flex;gap:12px;align-items:center}
-.pay .item img{width:58px;height:58px;border-radius:12px;object-fit:cover}
-.pay .item b{display:block;font-size:15px}
-.pay .item span{font-size:13px;color:#8A8A8E}
-.pay .rows{border-radius:14px;background:#F4F4F7;overflow:hidden}
-.pay .rows div{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:11px 12px;font-size:14px;border-bottom:1px solid #E5E5EA}
-.pay .rows div:last-child{border:0}
-.pay .rows small{display:block;color:#8A8A8E;font-size:12px}
-.pay .rows svg{width:20px;height:20px}
-.pay .prices{display:grid;gap:4px;font-size:14px;color:#3C3C43}
-.pay .prices div{display:flex;justify-content:space-between}
-.pay .prices .t{color:#000;font-weight:600;font-size:16px;padding-top:4px}
-.pay .go{height:50px;border-radius:12px;background:#2AABEE;color:#fff;font-weight:600;font-size:16px}
-.pay .fine{text-align:center;font-size:11px;color:#8A8A8E}
 
-/* confirmed */
-.done{display:grid;gap:16px;padding:28px 18px}
-.okc{width:84px;height:84px;border-radius:999px;background:var(--signal);display:grid;place-items:center}
-.done h2{margin:0;font-family:var(--display);font-weight:900;font-size:60px;line-height:.84;text-transform:uppercase}
-.done p{margin:0;color:#4A4744}
-.tl{display:grid;gap:0;padding:6px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
-.tl div{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14px;border-bottom:1px solid var(--line)}
-.tl div:last-child{border:0}
-.tl i{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;background:var(--basalt);flex-shrink:0}
-.tl i.wait{background:transparent;border:1.5px dashed var(--concrete)}
-.tl b{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#6F6B67;font-weight:400}
-.bot{display:grid;gap:8px;padding:12px;border-radius:18px;background:var(--basalt);color:var(--bone)}
-.bot .who{display:flex;align-items:center;gap:8px}
-.bot .who i{width:28px;height:28px;border-radius:999px;background:var(--tuff);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:12px;color:var(--basalt);font-style:normal}
-.bot .msg{padding:10px 12px;border-radius:16px 16px 16px 6px;background:#2A2826;font-size:14px}
+/* home: drop states */
+body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.75)}
+.chip.out{background:var(--bone);border-color:var(--bone);color:var(--basalt)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:0;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero h1{position:relative;width:fit-content}
+.stamp{position:absolute;right:-1.1em;top:48%;transform:translateY(-50%) rotate(-9deg);border:.06em solid var(--signal);color:var(--signal);border-radius:.16em;padding:.1em .2em .06em;font-size:.42em;line-height:1;white-space:nowrap;background:rgba(21,20,19,.4)}
+.live{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(21,20,19,.55);border:1px solid rgba(241,236,230,.22);backdrop-filter:blur(6px)}
+.live .row{display:flex;justify-content:space-between;align-items:baseline}
+.live b{font-family:var(--display);font-weight:900;font-size:34px;line-height:.9}
+.live .mono{font-size:9px;color:rgba(241,236,230,.75)}
+.live .sig{color:var(--signal)}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.segs .tr{height:5px;border-radius:99px;background:rgba(241,236,230,.2);overflow:hidden}
+.segs .tr i{display:block;height:100%;border-radius:99px;background:var(--bone);transition:width .6s ease}
+.segs .low .tr i{background:var(--signal)}
+.dswitch{display:flex;align-items:center;gap:4px;margin:12px 16px 0;padding:4px;border-radius:999px;border:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.dswitch span{padding:0 8px 0 10px;color:var(--concrete)}
+.dswitch button{flex:1;height:32px;border-radius:999px}
+.dswitch button[aria-pressed="true"]{background:var(--basalt);color:var(--bone)}
+.dswitch button[aria-pressed="true"][data-state="live"]{background:var(--signal);color:var(--basalt)}
+.card .ph .tag.low{background:var(--signal)}
+.card .ph .tag.out{background:var(--basalt);color:var(--bone)}
+.top .pills{display:flex;gap:8px}
+.ord-pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line)}
+.ord-pill .count{min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--basalt);color:var(--bone);font-family:var(--mono);font-size:10px}
 
+/* forms (bag code, waitlist, checkout) */
+.box{display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(214,154,138,.28)}
+.box label{font-size:13px;font-weight:600}
+.box .r{display:flex;gap:8px;min-width:0}
+.box input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(21,20,19,.25);background:#fff;padding:0 12px;font:inherit;font-size:16px}
+.box .code{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.box .b{height:44px;padding:0 16px;border-radius:12px;background:var(--basalt);color:var(--bone);font-weight:600;flex:none}
+.box p{margin:0;font-size:12px;color:#4A4744}
+.box p.bad{color:#B23A10}
+.box p.ok{color:var(--basalt);font-weight:600}
+.ea-ok{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ea-ok::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.warn{display:block;margin-top:3px;font-size:12px;color:#B23A10;font-weight:600}
+.demo-note{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:rgba(214,154,138,.3);font-size:13px;line-height:1.45}
+.demo-note b{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--basalt);color:var(--bone);border-radius:999px;padding:3px 8px;white-space:nowrap;margin-top:1px}
+.ck{display:grid;gap:14px;padding:16px 18px}
+.ck h2{margin:0;font-family:var(--display);font-weight:900;font-size:44px;line-height:.86;text-transform:uppercase}
+.ck h3{margin:6px 0 0;font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase}
+.fld{display:grid;gap:5px}
+.fld label{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#4A4744}
+.fld input{height:48px;border-radius:12px;border:1px solid rgba(21,20,19,.25);background:#fff;padding:0 12px;font:inherit;font-size:16px;width:100%}
+.fld .err{font-size:12px;color:#B23A10}
+.fld.bad input{border-color:#B23A10}
+.ph-in{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.ph-in span{display:grid;place-items:center;height:48px;border-radius:12px;border:1px solid var(--line);font-family:var(--mono);font-size:12px}
+.tiles{display:grid;gap:8px}
+.tile{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid rgba(21,20,19,.2);background:#fff}
+.tile .rd{width:20px;height:20px;border-radius:50%;border:2px solid rgba(21,20,19,.35);display:grid;place-items:center}
+.tile[aria-checked="true"]{border-color:var(--basalt);box-shadow:inset 0 0 0 1px var(--basalt)}
+.tile[aria-checked="true"] .rd{border-color:var(--basalt)}
+.tile[aria-checked="true"] .rd::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--signal)}
+.tile b{display:block;font-weight:600;font-size:14px}
+.tile small{display:block;color:#6F6B67;font-size:12px;margin-top:1px}
+.tile .pr{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.tile[disabled]{opacity:.45}
+.sum2{display:grid;gap:6px;font-size:14px;padding-top:4px;border-top:1px solid var(--line)}
+.sum2 div{display:flex;justify-content:space-between;gap:10px}
+.sum2 .t{font-weight:600;font-size:16px}
+
+/* demo payment sheet: TUFA's own, clearly a demo */
+.dpay{position:absolute;inset:auto 0 0;z-index:31;border-radius:28px 28px 0 0;background:var(--basalt);color:var(--bone);padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.dpay .handle{background:#4A4744}
+.dpay .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,236,230,.6)}
+.dpay .amt{font-family:var(--display);font-weight:900;font-size:64px;line-height:.85}
+.dpay .rows{display:grid;gap:8px;font-size:14px;padding:12px 14px;border-radius:16px;background:#22201E}
+.dpay .rows div{display:flex;justify-content:space-between;gap:12px}
+.dpay .rows span:last-child{color:rgba(241,236,230,.8);text-align:right}
+.dpay .badge{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px dashed rgba(241,236,230,.35);font-size:13px}
+.dpay .badge b{font-family:var(--mono);font-size:9px;letter-spacing:.08em;background:var(--signal);color:var(--basalt);border-radius:999px;padding:3px 8px}
+.dpay .go{height:54px;border-radius:14px;background:var(--signal);color:var(--basalt);font-weight:600;font-size:16px}
+.dpay .no{height:44px;border-radius:14px;border:1px solid rgba(241,236,230,.25);font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;margin-right:10px;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* tracking, shared */
+.trk{display:grid;gap:14px;padding:16px 18px}
+.trk .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.trk .no{font-family:var(--display);font-weight:900;font-size:40px;line-height:.86}
+.trk .lead{margin:0;color:#4A4744;font-size:14px}
+.items{display:grid;gap:10px;padding:12px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.items .l{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.items img{width:44px;height:54px;border-radius:10px;object-fit:cover;background:var(--tuff)}
+.items .t{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.skip{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px dashed rgba(21,20,19,.4);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.bubble{display:grid;gap:4px;max-width:88%;padding:9px 12px;border-radius:16px 16px 16px 6px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.bubble .who{font-size:12px;font-weight:600;color:var(--tuff-deep)}
+.bubble time{justify-self:end;font-family:var(--mono);font-size:9px;color:#8E8A85}
+.preview-tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8E8A85}
+/* tracking A: timeline */
+.tl2{display:grid;padding:4px 0}
+.tl2 .st{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
+.tl2 .st::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tl2 .st:last-child{padding-bottom:0}.tl2 .st:last-child::before{display:none}
+.tl2 .st.done::before{background:var(--basalt)}
+.tl2 .ic{width:26px;height:26px;border-radius:50%;border:2px dashed rgba(21,20,19,.3);display:grid;place-items:center;background:var(--bone);z-index:1}
+.tl2 .done .ic{background:var(--basalt);border:0}
+.tl2 .now .ic{background:var(--signal);border:0;box-shadow:0 0 0 6px rgba(255,91,31,.18)}
+.tl2 .ic svg{width:13px;height:13px}
+.tl2 .tx{display:grid;gap:6px;padding-top:2px}
+.tl2 .tx b{font-size:15px}
+.tl2 .tx small{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#6F6B67}
+.tl2 .todo .tx b{color:#8E8A85;font-weight:500}
+/* tracking B: status board */
+.board{display:grid;gap:12px;padding:16px;border-radius:22px;background:var(--basalt);color:var(--bone)}
+.board .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,236,230,.6)}
+.board .big{font-family:var(--display);font-weight:900;font-size:52px;line-height:.86;text-transform:uppercase;color:var(--signal)}
+.board .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.board .bar i{height:6px;border-radius:99px;background:rgba(241,236,230,.2)}
+.board .bar i.on{background:var(--signal)}
+.board .lbls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:rgba(241,236,230,.6)}
+.board .lbls span.on{color:var(--bone)}
+.board .eta{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid rgba(241,236,230,.18);padding-top:10px}
+.feed{display:grid;gap:8px}
+/* orders list */
+.olist{display:grid;gap:10px;padding:16px 18px}
+.olist h2{margin:0;font-family:var(--display);font-weight:900;font-size:44px;line-height:.86;text-transform:uppercase}
+.ocard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.ocard img{width:52px;height:64px;border-radius:12px;object-fit:cover;background:var(--tuff)}
+.ocard b{display:block;font-family:var(--display);font-size:22px;line-height:1}
+.ocard small{display:block;font-size:12px;color:#6F6B67;margin-top:4px}
+.ost{border-radius:999px;padding:5px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;background:var(--basalt);color:var(--bone);white-space:nowrap}
+.ost.go{background:var(--signal);color:var(--basalt)}
+.empty{color:#4A4744;font-size:14px}
 .toast{position:absolute;left:16px;right:16px;bottom:calc(var(--main) + 10px);z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--basalt);color:var(--bone);font-size:14px}
 .toast img{width:36px;height:42px;border-radius:9px;object-fit:cover}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="tg-head" aria-hidden="true">
   <button class="left" id="tgBack"><span id="tgLeft">Close</span></button>
-  <div class="mid"><b>TUFA</b><span>mini app</span></div>
+  <div class="mid"><b>TUFA Drop</b><span>mini app · demo</span></div>
   <span class="right"><svg width="16" height="16" viewBox="0 0 24 24" fill="#151413"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>
 </header>
 
@@ -172,210 +282,360 @@ body:not(.in-tg) .app{top:var(--head)}
   <section class="view" id="home">
     <div class="top">
       <span class="logo">TUFA</span>
-      <button class="bag-pill" id="bagPill" aria-label="Open bag"><span class="mono" style="font-size:10px">Bag</span><span class="count num" id="count">0</span></button>
-    </div>
-    <div class="hero">
-      <img src="img/look-arch.jpg" alt="A model in a dusty rose tee under a pink stone arch">
-      <div class="in">
-        <div class="chips"><span class="chip hot">Drop 01</span><span class="chip" id="dropDate">Friday · 20:00</span></div>
-        <h1>Pink<br>City</h1>
-        <div class="cd" aria-label="Time until the drop"><div><b id="cdD">07</b><span>DAYS</span></div><div><b id="cdH">00</b><span>HRS</span></div><div><b id="cdM">00</b><span>MIN</span></div><div><b id="cdS">00</b><span>SEC</span></div></div>
+      <div class="pills">
+        <button class="ord-pill" id="ordPill" data-go="orders" hidden aria-label="Your orders"><span class="mono" style="font-size:10px">Orders</span><span class="count num" id="ordCount">0</span></button>
+        <button class="bag-pill" id="bagPill" aria-label="Open bag"><span class="mono" style="font-size:10px">Bag</span><span class="count num" id="count">0</span></button>
       </div>
     </div>
-    <div class="filters"><span class="on">All</span><span>Tops</span><span>Bottoms</span><span>Extras</span></div>
+    <div class="hero" id="hero"></div>
+    <div class="dswitch" role="group" aria-label="Demo: jump between the three drop states"><span>Demo</span><button data-state="before">Before</button><button data-state="live">Live</button><button data-state="sold">Sold out</button></div>
     <div class="grid" id="grid"></div>
+    <p class="preview-tag" style="padding:4px 16px 0;text-align:center">TUFA is a made-up brand. Nothing is for sale or charged.</p>
   </section>
-
   <section class="view" id="product" hidden></section>
-  <section class="view" id="done" hidden></section>
+  <section class="view" id="checkout" hidden></section>
+  <section class="view" id="track" hidden></section>
+  <section class="view" id="orders" hidden></section>
   <div class="scrim" id="scrim" hidden></div>
   <section class="sheet" id="bag" hidden aria-label="Bag"></section>
-  <section class="pay" id="pay" hidden aria-label="Telegram checkout"></section>
+  <section class="dpay" id="dpay" hidden aria-label="Demo payment"></section>
   <div class="toast" id="toast" hidden></div>
 </main>
 
-<footer class="tg-main" aria-hidden="true"><button id="mainBtn" hidden></button></footer>
-
+<footer class="tg-main"><button id="mainBtn" hidden></button></footer>
 <script>
-const PRODUCTS=[
-  {id:'basalt',name:'Basalt Hoodie',colour:'Washed black',price:120,img:'img/product-hoodie.jpg',desc:'480 GSM brushed fleece, dropped shoulder, double-layer hood.',sizes:['S','M','L','XL'],soldOut:['S'],tag:'LOW STOCK'},
-  {id:'tuff',name:'Tuff Tee',colour:'Dusty rose',price:55,img:'img/product-tee.jpg',desc:'Boxy heavyweight jersey, garment-dyed to the colour of the stone.',sizes:['S','M','L','XL'],soldOut:[]},
-  {id:'cascade',name:'Cascade Cargo',colour:'Concrete grey',price:110,img:'img/product-cargo.jpg',desc:'Wide-leg ripstop with bellows pockets and ankle cords.',sizes:['S','M','L','XL'],soldOut:['XL']},
-  {id:'arch',name:'Arch Cap',colour:'Washed black',price:40,img:'img/product-cap.jpg',desc:'Unstructured six-panel canvas with a signal-orange tab.',sizes:['ONE'],soldOut:[]},
-  {id:'signal',name:'Signal Bag',colour:'Signal orange',price:75,img:'img/product-bag.jpg',desc:'Technical nylon crossbody for keys, phone and the rest.',sizes:['ONE'],soldOut:[]},
-];
-// Drop time rolls forward: always the next Friday, 20:00 in Yerevan (UTC+4, no daylight saving)
-const YER=4*36e5;
-function nextDrop(now){
-  const d=new Date(now+YER),add=(5-d.getUTCDay()+7)%7;
-  let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+add,20)-YER;
-  if(t<=now)t+=7*864e5;
-  return t;
-}
-let DROP=nextDrop(Date.now());
-const dropDate=()=>{const d=new Date(DROP+YER);return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// TUFA Drop 01 as a Telegram Mini App. The drop clock, stock, early access and orders come from
+// shared/drop-core.js, so this app and the drop page always show the same drop.
+// Inside Telegram the header, Back button and Main Button are Telegram's own; outside Telegram (or with ?demo)
+// the page draws look-alikes so the whole flow can be shown and recorded.
+// Payments are a demo only: nothing is charged, there is no payment provider and no server.
+const BOT='TufaDropBot';
+const TRACK_UI=new URLSearchParams(location.search).get('track')==='board'?'board':'timeline';
 const tg=window.Telegram&&Telegram.WebApp;
-const inTG=!!(tg&&tg.initData)&&!new URLSearchParams(location.search).has('demo');
+const Q=new URLSearchParams(location.search);
+const inTG=!!(tg&&tg.initData)&&!Q.has('demo');
 document.body.classList.toggle('in-tg',inTG);
-if(inTG){tg.ready();tg.expand();tg.setHeaderColor('#F1ECE6');tg.setBackgroundColor('#F1ECE6');tg.MainButton.setParams({color:'#FF5B1F',text_color:'#151413'});}
+if(inTG){tg.ready();tg.expand();try{tg.setHeaderColor('#F1ECE6');tg.setBackgroundColor('#F1ECE6');tg.setBottomBarColor&&tg.setBottomBarColor('#F1ECE6')}catch(e){}tg.MainButton.setParams({color:'#FF5B1F',text_color:'#151413'})}
+const tgUser=inTG&&tg.initDataUnsafe&&tg.initDataUnsafe.user||null;
 
-let bag=[]; let current=null; let picked=null; let view='home';
-const money=n=>'$'+n;
-const total=()=>bag.reduce((a,l)=>a+PRODUCTS.find(p=>p.id===l.id).price*l.q,0);
-const items=()=>bag.reduce((a,l)=>a+l.q,0);
+const money=n=>'$'+n.toLocaleString('en-US');
 const anim=(el,kf,ms,easing='cubic-bezier(.2,.8,.2,1)')=>el.animate(kf,{duration:ms,easing,fill:'both'});
 const haptic=k=>{try{inTG&&tg.HapticFeedback.impactOccurred(k)}catch(e){}};
+const notify=k=>{try{inTG&&tg.HapticFeedback.notificationOccurred(k)}catch(e){}};
+const tick1=()=>{try{inTG&&tg.HapticFeedback.selectionChanged()}catch(e){}};
 
-// one Main Button for both worlds: Telegram's own inside Telegram, the look-alike outside
-let mainHandler=null;
+// ---------- state ----------
+let bag=[];try{bag=JSON.parse(localStorage.getItem('tufa-bag')||'[]')}catch(e){}
+const saveBag=()=>{try{localStorage.setItem('tufa-bag',JSON.stringify(bag))}catch(e){}};
+// WL (waitlist) and EA (early access) come from shared/drop-core.js
+let orders=loadOrders();
+let picked={},wlOpen={},cur=null,stack=['home'],trackNo=null;
+let ck={name:tgUser?[tgUser.first_name,tgUser.last_name].filter(Boolean).join(' '):'',phone:'',ship:'courier',street:'',flat:'',country:'',city:'',pay:'card',errs:{}};
+const subtotal=()=>bag.reduce((a,l)=>a+PRODUCTS.find(p=>p.id===l.id).price*l.q,0);
+const items=()=>bag.reduce((a,l)=>a+l.q,0);
+const SHIP={courier:{n:'Yerevan courier',d:'Drop night, 20:00 to 23:00',p:s=>s>=150?0:5},pickup:{n:'Pickup at the TUFA stairs',d:'Pop-up by the Cascade, from the next day',p:()=>0},world:{n:'Worldwide',d:'5 to 9 days after the drop',p:()=>25}};
+const PAY={card:{n:'Card',d:'Demo only: no card details are asked for'},wallet:{n:'Phone wallet',d:'Demo only: no wallet opens'},cod:{n:'Cash on delivery',d:'Pay the courier or at pickup'}};
+const shipCost=()=>SHIP[ck.ship].p(subtotal());
+
+// Telegram cloud storage keeps orders, early access and the waitlist with this bot, across the user's devices
+const cloud=inTG&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
+function cloudSave(){if(!cloud)return;try{
+  cloud.setItem('orders',JSON.stringify(orders.slice(0,5).map(o=>({...o,email:undefined}))).slice(0,4000));
+  cloud.setItem('ea',EA?'1':'0');cloud.setItem('waitlist',JSON.stringify(WL).slice(0,4000))}catch(e){}}
+function cloudLoad(){if(!cloud)return;try{cloud.getItems(['orders','ea','waitlist'],(err,v)=>{if(err||!v)return;
+  try{const o=JSON.parse(v.orders||'[]');o.forEach(x=>{if(!orders.some(y=>y.no===x.no))orders.push(x)});orders.sort((a,b)=>b.at-a.at)}catch(e){}
+  if(v.ea==='1')EA=true;try{JSON.parse(v.waitlist||'[]').forEach(k=>{if(!WL.includes(k))WL.push(k)})}catch(e){}
+  renderAll()})}catch(e){}}
+
+// ---------- Telegram buttons: one Main Button and one Back button, handlers swapped per screen ----------
+let mainHandler=null,backHandler=null;
 function main(text,handler,enabled=true){
-  mainHandler=handler;
-  if(inTG){
-    if(!text){tg.MainButton.hide();return}
-    tg.MainButton.setText(text);enabled?tg.MainButton.enable():tg.MainButton.disable();tg.MainButton.show();return;
-  }
-  const b=$('mainBtn');
-  b.parentElement.hidden=!text;
+  mainHandler=enabled?handler:null;
+  if(inTG){if(!text){tg.MainButton.hide();return}
+    tg.MainButton.setText(text);enabled?tg.MainButton.enable():tg.MainButton.disable();
+    tg.MainButton.setParams({color:enabled?'#FF5B1F':'#DAD4CD',text_color:enabled?'#151413':'#7E7974'});tg.MainButton.show();return}
+  const b=$('mainBtn');b.parentElement.hidden=!text;
   if(!text){b.hidden=true;return}
-  if(b.hidden||b.dataset.t!==text){b.hidden=false;b.dataset.t=text;b.innerHTML=text;anim(b,[{opacity:.4,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}],220)}
+  if(b.hidden||b.dataset.t!==text){b.hidden=false;b.dataset.t=text;b.innerHTML=text;anim(b,[{opacity:.5},{opacity:1}],200)}
   b.classList.toggle('off',!enabled);b.disabled=!enabled;
 }
-if(inTG)tg.MainButton.onClick(()=>mainHandler&&mainHandler());
+if(inTG){tg.MainButton.onClick(()=>mainHandler&&mainHandler());tg.BackButton.onClick(()=>backHandler&&backHandler())}
 $('mainBtn').addEventListener('click',()=>mainHandler&&mainHandler());
-function back(show,handler){
-  if(inTG){show?(tg.BackButton.show(),tg.BackButton.onClick(handler)):tg.BackButton.hide();return}
-  $('tgLeft').innerHTML=show?'<svg viewBox="0 0 24 24" fill="none" stroke="#151413" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:inline-block;vertical-align:-4px"><path d="M15 5l-7 7 7 7"/></svg> Back':'Close';
-  $('tgBack').onclick=show?handler:null;
+$('tgBack').addEventListener('click',()=>backHandler&&backHandler());
+function back(handler){
+  backHandler=handler||null;
+  if(inTG){handler?tg.BackButton.show():tg.BackButton.hide();return}
+  $('tgLeft').innerHTML=handler?'<svg viewBox="0 0 24 24" fill="none" stroke="#151413" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:inline-block;vertical-align:-4px"><path d="M15 5l-7 7 7 7"/></svg> Back':'Close';
 }
 
+// ---------- navigation ----------
+const VIEWS=['home','product','checkout','track','orders'];
+function show(v,dir=1){
+  const prev=stack[stack.length-1];
+  if(dir>0)stack.push(v);else stack.pop();
+  VIEWS.forEach(k=>{$(k).hidden=k!==v&&k!==prev});
+  const a=$(v),b=$(prev);
+  if(a!==b){anim(a,[{transform:`translateX(${dir>0?100:-22}%)`},{transform:'translateX(0)'}],320);
+    anim(b,[{transform:'translateX(0)'},{transform:`translateX(${dir>0?-22:100}%)`}],320).onfinish=()=>{b.hidden=true;b.style.transform=''}}
+  a.scrollTop=0;setButtons();
+  try{inTG&&(v==='checkout'?tg.enableClosingConfirmation():tg.disableClosingConfirmation())}catch(e){}
+}
+const goBack=()=>{haptic('light');show(stack[stack.length-2]||'home',-1)};
+function setButtons(){
+  if(!$('bag').hidden)return bagButtons();
+  const v=stack[stack.length-1];
+  back(v==='home'?null:goBack);
+  if(v==='home')items()?main(`View bag · ${items()}`,openBag):main(null);
+  else if(v==='product')productMain();
+  else if(v==='checkout')main(ck.pay==='cod'?`Place order · ${money(subtotal()+shipCost())}`:`Pay ${money(subtotal()+shipCost())} · demo`,payStart);
+  else if(v==='track')main('Back to the drop',()=>{stack=['home','track'];show('home',-1)});
+  else if(v==='orders')main(null);
+}
+
+// ---------- stock helpers (state from the shared drop clock) ----------
+function labelFor(id,sz){const n=stockNow(id,sz),st=shown;
+  if(st==='sold')return {t:'Sold out',k:'out'};
+  if(n===0)return {t:SIZE_STOCK[id][sz][0]?'Sold out':'Gone in early access',k:'out'};
+  if(st==='before')return {t:n+' at the drop',k:''};
+  if(n===1)return {t:'Last one',k:'low'};if(n<=5)return {t:'Low: '+n+' left',k:'low'};return {t:n+' left',k:''}}
+const outNow=(id,sz)=>shown==='sold'||isOut(id,sz);
+function cardTag(p){if(shown==='sold'||p.sizes.every(s=>isOut(p.id,s)))return ['Sold out','out'];
+  if(shown==='live'&&p.sizes.some(s=>{const n=stockNow(p.id,s);return n>0&&n<=5}))return ['Low stock','low'];
+  if(shown==='before'&&p.sizes.some(s=>isOut(p.id,s)))return ['Early access went fast',''];return null}
+
+// ---------- home ----------
+function renderHero(){
+  const d=drop(),date=dateOf(d.next);let chips,body;
+  if(d.state==='before'){const t=parts(d.next);
+    chips=`<span class="chip hot">Drop 01</span><span class="chip">${date} · 20:00</span>`;
+    body=`<div class="cd" role="timer" aria-label="Time until the drop">${[['D','DAYS'],['H','HRS'],['M','MIN'],['S','SEC']].map(([k,l])=>`<div><b id="cd${k}">${t[k]}</b><span>${l}</span></div>`).join('')}</div>`}
+  else if(d.state==='live'){chips=`<span class="chip hot"><i class="dot"></i>Live now</span><span class="chip">Opened 20:00</span>`;
+    body=`<div class="live"><div class="row"><span class="mono sig"><i class="dot"></i>Units left</span><span class="mono">of 1,500</span></div><b class="num" id="unitsLeft"></b>
+      <div class="segs">${PIECES.map(p=>`<div data-seg="${p.id}"><div class="tr"><i></i></div></div>`).join('')}</div></div>`}
+  else{chips=`<span class="chip out">Sold out</span><span class="chip">Gone in 2 hours</span>`;
+    body=`<div class="live"><div class="row"><span class="mono">Drop 01</span><span class="mono">Closed</span></div><b>1,500 units, all gone</b></div>`}
+  $('hero').innerHTML=`<img src="img/look-arch.jpg" alt="A model in a dusty rose tee under a pink stone arch"><div class="in"><div class="chips">${chips}</div><h1>Pink<br>City${d.state==='sold'?'<span class="stamp">Sold out</span>':''}</h1>${body}</div>`;
+  document.querySelectorAll('.dswitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===d.state));
+  updateLive(d);
+}
+function updateLive(d){
+  if(d.state==='before'){const t=parts(d.next);for(const k of 'DHMS'){const el=$('cd'+k);if(el&&el.textContent!==t[k])el.textContent=t[k]}}
+  else if(d.state==='live'){const left=stockAt(d.since),el=$('unitsLeft');if(el)el.textContent=fmt(left.reduce((a,b)=>a+b,0));
+    PIECES.forEach((p,i)=>{const s=document.querySelector(`[data-seg="${p.id}"]`);if(!s)return;s.querySelector('i').style.width=left[i]/3+'%';s.classList.toggle('low',left[i]>0&&left[i]<60)})}
+}
 function renderGrid(){
-  $('grid').innerHTML=PRODUCTS.map(p=>`<button class="card" data-open="${p.id}">
-    <div class="ph"><img src="${p.img}" alt="${esc(p.name)}">${p.tag?`<span class="tag">${p.tag}</span>`:''}</div>
-    <h3>${esc(p.name)}</h3><div class="meta"><span class="mono">${esc(p.colour)}</span><span class="price num">${money(p.price)}</span></div></button>`).join('');
+  $('grid').innerHTML=PRODUCTS.map(p=>{const t=cardTag(p);return `<button class="card" data-open="${p.id}">
+    <div class="ph"><img src="${p.img}" alt="${esc(p.name)}">${t?`<span class="tag ${t[1]}">${t[0].toUpperCase()}</span>`:''}</div>
+    <h3>${esc(p.name)}</h3><div class="meta"><span class="mono">${esc(p.colour)}</span><span class="price num">${money(p.price)}</span></div></button>`}).join('');
 }
-function tick(){
-  if(DROP<=Date.now())DROP=nextDrop(Date.now());
-  $('dropDate').textContent=dropDate()+' · 20:00';
-  let s=Math.max(0,Math.floor((DROP-Date.now())/1000));
-  const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
-  [['cdD',d],['cdH',h],['cdM',m],['cdS',s]].forEach(([k,v])=>$(k).textContent=String(v).padStart(2,'0'));
-}
-function homeMain(){items()?main(`View bag · ${items()}`,openBag):main(null)}
+function renderPills(){$('count').textContent=items();$('ordPill').hidden=!orders.length;$('ordCount').textContent=orders.length}
 
-function openProduct(id){
-  current=PRODUCTS.find(p=>p.id===id);picked=current.sizes.length===1?current.sizes[0]:null;view='product';
-  const v=$('product');
-  v.innerHTML=`<div class="pimg"><img src="${current.img}" alt="${esc(current.name)}"><div class="dots"><i class="on"></i><i></i><i></i></div></div>
+// ---------- product ----------
+function sizeTile(p,s){const out=outNow(p.id,s),L=labelFor(p.id,s),n=stockNow(p.id,s),b=SIZE_STOCK[p.id][s][0]||1,name=s==='ONE'?'One size':s;
+  return `<button class="size ${out?'out':''} ${out&&wlOpen[p.id]===s?'open':''} ${!out&&picked[p.id]===s?'on':''} ${L.k==='low'?'low':''}" data-s="${s}" aria-pressed="${!out&&picked[p.id]===s}" aria-label="${name}, ${L.t.toLowerCase()}${out?'. Join the waitlist':''}">
+    <b>${name}${WL.includes(p.id+':'+s)?'<i class="wl-dot" aria-hidden="true"></i>':''}</b><span class="tr"><i data-stkbar="${p.id}:${s}" style="width:${shown==='before'?100:n/b*100}%"></i></span><small data-stk="${p.id}:${s}">${L.t}</small></button>`}
+function wlBox(p){const sz=wlOpen[p.id];if(!sz)return '';const nm=sz==='ONE'?'':' '+sz;
+  if(WL.includes(p.id+':'+sz))return `<div class="box"><p class="ok">You're on the list for ${esc(p.name)}${nm}. Demo: nothing was sent.</p></div>`;
+  return `<form class="box" id="wlForm" novalidate><label for="wlIn">Tell me if ${esc(p.name)}${nm} comes back</label><div class="r"><input id="wlIn" type="email" autocomplete="email" placeholder="you@example.com"><button class="b" type="submit">Tell me</button></div><p>One message if it's back. Demo: nothing is sent.</p></form>`}
+function renderProduct(keep){
+  if(!cur)return;const p=cur,v=$('product'),y=v.scrollTop,typed=$('wlIn')?$('wlIn').value:'';
+  if(picked[p.id]&&outNow(p.id,picked[p.id]))delete picked[p.id];
+  if(p.sizes.length===1&&!outNow(p.id,'ONE'))picked[p.id]='ONE';
+  const note=shown==='sold'?'Drop 01 is sold out. Tap a size to join its waitlist.':shown==='before'?(EA?'Early access is unlocked: you can check out now.':`Checkout opens ${dateOf(drop().next)} at 20:00, or earlier with an early-access code.`):'Live now. Sizes go fast.';
+  v.innerHTML=`<div class="pimg"><img src="${p.img}" alt="${esc(p.name)}"></div>
   <div class="pbody">
-    <div class="chips"><span class="chip">Drop 01</span><span class="chip">Ships ${dropDate()}</span></div>
-    <h2>${esc(current.name)}</h2>
-    <div class="prow"><span class="mono">${esc(current.colour)}</span><span class="pr num">${money(current.price)}</span></div>
-    <p>${esc(current.desc)}</p>
-    <div class="prow"><span class="mono">Size</span><span class="mono" style="text-decoration:underline">Size guide</span></div>
-    <div class="sizes">${current.sizes.map(s=>`<button class="size${picked===s?' on':''}" data-s="${s}" ${current.soldOut.includes(s)?`disabled aria-label="${s}, sold out"`:''}>${s}</button>`).join('')}</div>
-    <div class="note">📦 <span>Pick a size today, it ships on drop day: <b>${dropDate()}</b></span></div>
+    <div class="chips"><span class="chip ${shown==='live'?'hot':''}">${shown==='live'?'Live now':shown==='sold'?'Sold out':'Drop 01'}</span><span class="chip">${esc(p.colour)}</span></div>
+    <h2>${esc(p.name)}</h2>
+    <div class="prow"><span class="mono">300 units</span><span class="pr num">${money(p.price)}</span></div>
+    <p>${esc(p.desc)}</p>
+    <div class="prow"><span class="mono">Size</span></div>
+    <div class="sizes" style="--n:${p.sizes.length};${p.sizes.length===1?'max-width:150px':''}" role="group" aria-label="Size">${p.sizes.map(s=>sizeTile(p,s)).join('')}</div>
+    ${wlBox(p)}
+    <div class="note">${note}</div>
   </div>`;
-  v.hidden=false;v.scrollTop=0;
-  anim(v,[{transform:'translateX(100%)'},{transform:'translateX(0)'}],340);
-  anim($('home'),[{transform:'translateX(0)',filter:'brightness(1)'},{transform:'translateX(-22%)',filter:'brightness(.92)'}],340);
-  back(true,closeProduct);productMain();
+  if(keep){v.scrollTop=y;if($('wlIn'))$('wlIn').value=typed}
+  if(stack[stack.length-1]==='product'&&$('bag').hidden)productMain();
 }
-function productMain(){picked?main(`Add to bag · ${money(current.price)}`,addToBag):main('Pick a size',null,false)}
-function closeProduct(){
-  const v=$('product');view='home';
-  anim(v,[{transform:'translateX(0)'},{transform:'translateX(100%)'}],300).onfinish=()=>{v.hidden=true};
-  anim($('home'),[{transform:'translateX(-22%)',filter:'brightness(.92)'},{transform:'translateX(0)',filter:'brightness(1)'}],300);
-  back(false);homeMain();
-}
-function addToBag(){
-  const l=bag.find(x=>x.id===current.id&&x.size===picked);l?l.q++:bag.push({id:current.id,size:picked,q:1});
-  haptic('medium');
-  $('count').textContent=items();
-  anim($('count'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],360);
-  const t=$('toast');t.innerHTML=`<img src="${current.img}" alt=""><span><b>Added to bag</b><br>${esc(current.name)} · ${picked}</span>`;t.hidden=false;
-  anim(t,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)',offset:.15},{opacity:1,transform:'translateY(0)',offset:.85},{opacity:0,transform:'translateY(8px)'}],1800).onfinish=()=>{t.hidden=true};
-  main(`View bag · ${items()}`,openBag);
-}
+function productMain(){const p=cur,sz=picked[p.id];
+  if(shown==='sold')return main(null);
+  sz?main(`Add to bag · ${money(p.price)}`,addToBag):main('Pick a size',null,false)}
+function openProduct(id){cur=PRODUCTS.find(p=>p.id===id);haptic('light');renderProduct(false);show('product')}
+function addToBag(){const p=cur,sz=picked[p.id];if(!sz||outNow(p.id,sz))return;
+  const l=bag.find(x=>x.id===p.id&&x.s===sz);l?l.q++:bag.push({id:p.id,s:sz,q:1});saveBag();
+  notify('success');renderPills();anim($('count'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],360);
+  const t=$('toast');t.innerHTML=`<img src="${p.img}" alt=""><span><b>Added to bag</b><br>${esc(p.name)} · ${sz==='ONE'?'one size':sz}</span>`;t.hidden=false;
+  anim(t,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(8px)'}],1800).onfinish=()=>{t.hidden=true};
+  main(`View bag · ${items()}`,openBag)}
+
+// ---------- bag sheet ----------
 function renderBag(){
+  const locked=shown==='before'&&!EA,gone=shown==='live'&&bag.some(l=>isOut(l.id,l.s));
   $('bag').innerHTML=`<span class="handle"></span><h2>Your bag</h2>
-  ${bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><span class="mono">${esc(p.colour)} · ${l.size}</span>
-    <div class="step"><button data-dec="${i}" aria-label="One less">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more">+</button></div></div><span class="amt num">${money(p.price*l.q)}</span></div>`}).join('')}
-  <div class="sum"><div><span>Subtotal</span><span class="num">${money(total())}</span></div><div><span>Courier in Yerevan</span><span>Free</span></div><div><span>Ships</span><span>${dropDate()}, drop day</span></div><div class="tot"><span>Total</span><span class="num">${money(total())}</span></div></div>`;
+  ${bag.length?bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>${shown==='live'&&isOut(l.id,l.s)?'<span class="warn">Sold out while in your bag. Remove it to check out.</span>':''}
+    <div class="step"><button data-dec="${i}" aria-label="One fewer ${esc(p.name)}">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more ${esc(p.name)}">+</button></div></div><span class="amt num">${money(p.price*l.q)}</span></div>`}).join(''):'<p class="empty">Your bag is empty.</p>'}
+  <div class="sum"><div><span>Subtotal</span><span class="num">${money(subtotal())}</span></div></div>
+  ${bag.length&&locked?`<form class="box" id="eaForm" novalidate><label for="eaIn">Early-access code</label><div class="r"><input id="eaIn" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button class="b" type="submit">Unlock</button></div><p>Demo code: <b>${EA_CODE}</b></p></form>`:bag.length&&shown==='before'?'<span class="ea-ok">Early access unlocked</span>':''}`;
+  bagButtons();
 }
-function openBag(){
-  const t=$('toast');t.getAnimations().forEach(a=>a.cancel());t.hidden=true;
-  renderBag();$('scrim').hidden=false;$('bag').hidden=false;view='bag';
-  anim($('scrim'),[{opacity:0},{opacity:1}],260);anim($('bag'),[{transform:'translateY(100%)'},{transform:'translateY(0)'}],380);
-  back(true,closeBag);main(`Checkout · ${money(total())}`,checkout);
+function bagButtons(){
+  const locked=shown==='before'&&!EA,gone=shown==='live'&&bag.some(l=>isOut(l.id,l.s));
+  back(closeBag);
+  if(!bag.length)return main(null);
+  if(shown==='sold')return main('Drop 01 is sold out',null,false);
+  if(gone)return main('Remove sold-out pieces first',null,false);
+  if(locked)return main(`Checkout opens ${dateOf(drop().next)} · 20:00`,null,false);
+  main(`Checkout · ${money(subtotal())}`,()=>{closeBag(true);renderCheckout();show('checkout')});
 }
-function closeBag(){
-  view=current&&!$('product').hidden?'product':'home';
-  anim($('scrim'),[{opacity:1},{opacity:0}],240).onfinish=()=>{$('scrim').hidden=true};
-  anim($('bag'),[{transform:'translateY(0)'},{transform:'translateY(100%)'}],280).onfinish=()=>{$('bag').hidden=true};
-  view==='product'?(back(true,closeProduct),productMain()):(back(false),homeMain());
-}
+function openBag(){const t=$('toast');t.getAnimations().forEach(a=>a.cancel());t.hidden=true;
+  renderBag();$('scrim').hidden=false;$('bag').hidden=false;haptic('light');
+  anim($('scrim'),[{opacity:0},{opacity:1}],260);anim($('bag'),[{transform:'translateY(100%)'},{transform:'translateY(0)'}],380)}
+function closeBag(quick){
+  const fin=()=>{$('scrim').hidden=true;$('bag').hidden=true;setButtons()};
+  if(quick===true){$('scrim').hidden=true;$('bag').hidden=true;return}
+  anim($('scrim'),[{opacity:1},{opacity:0}],240);anim($('bag'),[{transform:'translateY(0)'},{transform:'translateY(100%)'}],280).onfinish=fin}
 
-// Checkout. In Telegram the bot creates an invoice link (Bot API createInvoiceLink, with shipping) and the
-// Mini App opens Telegram's own payment sheet; the bot confirms the order on successful_payment.
-const INVOICE_ENDPOINT='/api/invoice'; // served by the TUFA bot
-async function checkout(){
-  haptic('light');
-  if(inTG){
-    const r=await fetch(INVOICE_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,bag})});
-    const {link}=await r.json();
-    tg.openInvoice(link,status=>{if(status==='paid')confirmed()});
-    return;
-  }
-  // demo: draw Telegram's sheet
-  const first=PRODUCTS.find(p=>p.id===bag[0].id);
-  $('pay').innerHTML=`<div class="ph"><span>Checkout</span><button aria-label="Close"><svg width="12" height="12" viewBox="0 0 24 24" stroke="#8A8A8E" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <div class="item"><img src="${first.img}" alt=""><div><b>TUFA · Drop 01</b><span>${items()} items · ships ${dropDate()}</span></div></div>
-  <div class="rows">
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#2AABEE" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span>Payment method<small>Card •••• 4242</small></span><span style="color:#C7C7CC">›</span></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#2AABEE" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Shipping address<small>Abovyan St 12, Yerevan</small></span><span style="color:#C7C7CC">›</span></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#2AABEE" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>Shipping method<small>Courier · on drop day</small></span><span style="color:#C7C7CC">›</span></div>
-  </div>
-  <div class="prices">${bag.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div><span>${esc(p.name)} · ${l.size}</span><span class="num">${money(p.price*l.q)}</span></div>`}).join('')}
-    <div><span>Courier</span><span>$0</span></div><div class="t"><span>Total</span><span class="num">${money(total())}</span></div></div>
-  <button class="go" id="payGo">Pay ${money(total())}</button>
-  <div class="fine">Processed by Telegram Payments</div>`;
-  $('bag').hidden=true;$('scrim').hidden=false;$('pay').hidden=false;view='pay';main(null);
-  anim($('pay'),[{transform:'translateY(100%)'},{transform:'translateY(0)'}],400);
-  $('payGo').onclick=()=>{anim($('pay'),[{transform:'translateY(0)'},{transform:'translateY(100%)'}],300).onfinish=()=>{$('pay').hidden=true;confirmed()}};
-}
-function confirmed(){
-  haptic('heavy');
-  const names=bag.map(l=>`${esc(PRODUCTS.find(x=>x.id===l.id).name)} (${l.size})`).join(' and ');
-  const v=$('done');
-  v.innerHTML=`<div class="done">
-    <div class="okc" id="okc"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#151413" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <span class="mono">Order T-0107</span>
-    <h2>You're<br>in.</h2>
-    <p>${names} ship on ${dropDate()} at 20:00, the moment the drop goes live.</p>
-    <div class="tl">
-      <div><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1ECE6" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Paid<b>NOW</b></div>
-      <div><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1ECE6" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Sizes held for you<b>NOW</b></div>
-      <div><i class="wait"></i>Ships with the drop<b>${dropDate()} · 20:00</b></div>
-    </div>
-    <div class="bot"><div class="who"><i>T</i><span style="font-size:13px;font-weight:600">TUFA bot</span></div><div class="msg">Order T-0107 is confirmed ✓ I'll message you here when it ships.</div></div>
+// ---------- checkout ----------
+const fld=(k,label,type,ac)=>`<div class="fld ${ck.errs[k]?'bad':''}"><label for="f-${k}">${label}</label><input id="f-${k}" name="${k}" type="${type}" autocomplete="${ac}" value="${esc(ck[k])}" ${ck.errs[k]?'aria-invalid="true"':''}><span class="err">${ck.errs[k]||''}</span></div>`;
+function renderCheckout(){
+  const sub=subtotal(),sc=shipCost();
+  $('checkout').innerHTML=`<div class="ck"><h2>Checkout</h2>
+    <div class="demo-note"><b>Demo</b><span>Nothing is charged, sent or shipped. No card details are asked for.</span></div>
+    ${fld('name','Name','text','name')}
+    <div class="fld ${ck.errs.phone?'bad':''}"><label for="f-phone">Phone</label><div class="ph-in"><span>+374</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(ck.phone)}" ${ck.errs.phone?'aria-invalid="true"':''}></div><span class="err">${ck.errs.phone||''}</span></div>
+    <h3>Delivery</h3>
+    <div class="tiles" role="radiogroup" aria-label="Delivery">${Object.entries(SHIP).map(([k,v])=>{const pr=v.p(sub);return `<button class="tile" role="radio" aria-checked="${ck.ship===k}" data-ship="${k}"><span class="rd"></span><span><b>${v.n}</b><small>${v.d}${k==='courier'&&sub<150?' · free over $150':''}</small></span><span class="pr">${pr?money(pr):'Free'}</span></button>`}).join('')}</div>
+    ${ck.ship==='courier'?fld('street','Street and building in Yerevan','text','street-address')+fld('flat','Flat, floor, door code (optional)','text','address-line2'):ck.ship==='world'?fld('country','Country','text','country-name')+fld('city','City','text','address-level2')+fld('street','Street, building, postcode','text','street-address'):''}
+    <h3>Payment</h3>
+    <div class="tiles" role="radiogroup" aria-label="Payment">${Object.entries(PAY).map(([k,v])=>{const off=k==='cod'&&ck.ship==='world';return `<button class="tile" role="radio" aria-checked="${ck.pay===k}" data-pay="${k}" ${off?'disabled':''}><span class="rd"></span><span><b>${v.n}</b><small>${off?'Not for worldwide orders':v.d}</small></span><span></span></button>`}).join('')}</div>
+    <div class="sum2">${bag.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div><span>${l.q} × ${esc(p.name)} · ${l.s==='ONE'?'one size':l.s}</span><span class="num">${money(p.price*l.q)}</span></div>`}).join('')}
+      <div><span>Delivery</span><span>${sc?money(sc):'Free'}</span></div><div class="t"><span>Total</span><span class="num">${money(sub+sc)}</span></div></div>
   </div>`;
-  $('scrim').hidden=true;$('bag').hidden=true;v.hidden=false;view='done';
-  anim(v,[{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],360).onfinish=()=>{$('product').hidden=true};
-  anim($('okc'),[{transform:'scale(.3)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)'}],520);
-  back(false);main('Back to the drop',()=>{bag=[];$('count').textContent='0';v.hidden=true;view='home';homeMain()});
+  if(stack[stack.length-1]==='checkout')setButtons();
+}
+function validate(){const e={};
+  if(ck.name.trim().length<2)e.name='Enter your name.';
+  if(ck.phone.replace(/\D/g,'').length<8)e.phone='Enter an 8-digit Armenian number.';
+  if(ck.ship==='courier'&&ck.street.trim().length<3)e.street='Enter a street and building.';
+  if(ck.ship==='world'){if(ck.country.trim().length<2)e.country='Enter a country.';if(ck.city.trim().length<2)e.city='Enter a city.';if(ck.street.trim().length<3)e.street='Enter a street and postcode.'}
+  ck.errs=e;return !Object.keys(e).length}
+function payStart(){
+  if(!validate()){notify('error');const y=$('checkout').scrollTop;renderCheckout();$('checkout').scrollTop=y;const f=$('checkout').querySelector('[aria-invalid]');f&&(f.focus(),f.scrollIntoView({block:'center',behavior:'smooth'}));return}
+  haptic('medium');
+  const tot=subtotal()+shipCost();
+  $('dpay').innerHTML=`<span class="handle"></span>
+    <span class="k">${ck.pay==='cod'?'Place order':'Demo payment'} · TUFA Drop 01</span><div class="amt num">${money(tot)}</div>
+    <div class="rows"><div><span>Method</span><span>${PAY[ck.pay].n}</span></div><div><span>Delivery</span><span>${SHIP[ck.ship].n}</span></div><div><span>Items</span><span>${items()}</span></div></div>
+    <div class="badge"><b>DEMO</b><span>${ck.pay==='cod'?'Nothing is charged now or later.':'Nothing is charged. There is no payment provider behind this button.'}</span></div>
+    <button class="go" id="payGo">${ck.pay==='cod'?'Place order':'Confirm demo payment'}</button><button class="no" id="payNo">Cancel</button>`;
+  $('scrim').hidden=false;$('dpay').hidden=false;main(null);back(payClose);
+  anim($('scrim'),[{opacity:0},{opacity:1}],240);anim($('dpay'),[{transform:'translateY(100%)'},{transform:'translateY(0)'}],360);
+}
+function payClose(){anim($('scrim'),[{opacity:1},{opacity:0}],220);anim($('dpay'),[{transform:'translateY(0)'},{transform:'translateY(100%)'}],260).onfinish=()=>{$('dpay').hidden=true;$('scrim').hidden=true;setButtons()}}
+function payConfirm(){
+  const b=$('payGo');b.disabled=true;b.innerHTML=`<span class="spin"></span>${ck.pay==='cod'?'Placing order':'Paying · demo'}`;haptic('medium');
+  setTimeout(()=>{
+    const d=drop(),now=Date.now(),sub=subtotal(),sc=shipCost();
+    const o={no:newOrderNo(),ea:shown==='before',lines:bag.map(l=>({...l})),name:ck.name.trim(),ship:ck.ship,pay:ck.pay,shipCost:sc,total:sub+sc,
+      date:d.state==='before'?dateOf(d.next):dateOf(now),at:now,dropAt:d.state==='live'?now-d.since:d.next,from:'telegram'};
+    orders=saveOrder(o);cloudSave();bag=[];saveBag();notify('success');
+    $('dpay').hidden=true;$('scrim').hidden=true;renderPills();
+    trackNo=o.no;renderTrack(true);stack=['home','track'];VIEWS.forEach(k=>$(k).hidden=k!=='track');
+    anim($('track'),[{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],360);setButtons();
+    try{inTG&&tg.disableClosingConfirmation()}catch(e){}
+  },1000);
 }
 
+// ---------- tracking ----------
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#F1ECE6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function stageWhen(o,i){const t=stageTimes(o)[i];if(t===null)return o.ship==='pickup'?'When you come by':'';const d=dateOf(t),n=dateOf(Date.now());return (d===n?'Today':d)+', '+timeOf(t)}
+function renderTrack(fresh){
+  const o=orders.find(x=>x.no===trackNo);if(!o)return;
+  const st=orderStage(o),S=STAGES[o.ship],v=$('track'),y=v.scrollTop;
+  const itemsHTML=`<div class="items">${o.lines.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="l"><img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><br><span class="mono" style="color:#6F6B67">${l.s==='ONE'?'one size':l.s} · ×${l.q}</span></span><span class="num">${money(p.price*l.q)}</span></div>`}).join('')}
+    <div class="t"><span>Total · ${PAY[o.pay].n}${o.pay==='cod'?'':' (demo)'}</span><span class="num">${money(o.total)}</span></div></div>`;
+  const msgs=S.slice(0,st+1).map((s,i)=>`<div class="bubble"><span class="who">TUFA Drop</span><span>${s[1]}${i===0?` Order ${o.no}.`:''}</span><time>${stageWhen(o,i)}</time></div>`).join('');
+  const skip=st<3?`<button class="skip" data-skip="${o.no}">Demo: next stage →</button>`:'';
+  const top=`<div class="head"><div><span class="mono">Order</span><div class="no num">${o.no}</div></div><span class="ost ${st<3?'go':''}">${S[st][0]}</span></div>
+    ${fresh?`<p class="lead">Thanks${o.name?', '+esc(o.name.split(' ')[0]):''}. Your order is in.</p>`:''}`;
+  let body;
+  if(TRACK_UI==='board'){
+    body=`<div class="board"><span class="k">Status</span><div class="big">${S[st][0]}</div>
+      <div class="bar">${S.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
+      <div class="lbls">${S.map((s,i)=>`<span class="${i<=st?'on':''}">${s[0]}</span>`).join('')}</div>
+      <div class="eta"><span>${st<3?'Next: '+S[st+1][0].toLowerCase():'Done'}</span><span>${st<3?stageWhen(o,st+1):stageWhen(o,3)}</span></div></div>
+      ${skip}<span class="preview-tag">Messages from the bot (preview, not sent)</span><div class="feed">${msgs}</div>${itemsHTML}`;
+  }else{
+    body=`<div class="tl2">${S.map((s,i)=>`<div class="st ${i<st?'done':i===st?'now done':'todo'}"><span class="ic">${i<=st?ICON:''}</span><div class="tx"><b>${s[0]}</b><small>${i<=st?stageWhen(o,i):stageWhen(o,i)?'Expected '+stageWhen(o,i).toLowerCase():''}</small>
+      ${i===st?`<div class="bubble"><span class="who">TUFA Drop</span><span>${s[1]}${i===0?` Order ${o.no}.`:''}</span><time>${stageWhen(o,i)}</time></div><span class="preview-tag">Bot message preview, not sent</span>`:''}</div></div>`).join('')}</div>
+      ${skip}${itemsHTML}`;
+  }
+  v.innerHTML=`<div class="trk">${top}${body}<p class="preview-tag" style="text-align:center">Concept store: nothing was charged and nothing ships.</p></div>`;
+  if(!fresh)v.scrollTop=y;
+}
+function renderOrders(){
+  $('orders').innerHTML=`<div class="olist"><h2>Your orders</h2>${orders.length?orders.map(o=>{const st=orderStage(o),p=PRODUCTS.find(x=>x.id===o.lines[0].id);
+    return `<button class="ocard" data-track="${o.no}"><img src="${p.img}" alt=""><span><b class="num">${o.no}</b><small>${(n=>n+(n===1?' item':' items'))(o.lines.reduce((a,l)=>a+l.q,0))} · ${money(o.total)} · ${o.from==='web'?'web':'Telegram'}</small></span><span class="ost ${st<3?'go':''}">${STAGES[o.ship][st][0]}</span></button>`}).join(''):'<p class="empty">No orders yet. Your demo orders show up here, from the drop page too when opened in the same browser.</p>'}
+    <p class="preview-tag" style="text-align:center">Orders are kept on this device${cloud?' and with this bot in Telegram':''}.</p></div>`}
+
+// ---------- events ----------
 document.addEventListener('click',e=>{
+  const sw=e.target.closest('.dswitch button');if(sw){forced=sw.dataset.state;demoT0=Date.now();tick1();renderAll();return}
   const o=e.target.closest('[data-open]');if(o)return openProduct(o.dataset.open);
-  const s=e.target.closest('.size');if(s&&!s.disabled){picked=s.dataset.s;haptic('light');document.querySelectorAll('.size').forEach(b=>b.classList.toggle('on',b===s));anim(s,[{transform:'scale(.92)'},{transform:'scale(1)'}],200);return productMain()}
-  if(e.target.closest('#bagPill')&&items())return openBag();
-  if(e.target.closest('#scrim'))return closeBag();
-  const inc=e.target.closest('[data-inc]');if(inc){bag[+inc.dataset.inc].q++;renderBag();main(`Checkout · ${money(total())}`,checkout);return}
-  const dec=e.target.closest('[data-dec]');if(dec){const l=bag[+dec.dataset.dec];l.q--;if(!l.q)bag.splice(+dec.dataset.dec,1);$('count').textContent=items();if(!items())return closeBag();renderBag();main(`Checkout · ${money(total())}`,checkout)}
+  const s=e.target.closest('.size');
+  if(s&&cur){const sz=s.dataset.s;
+    if(s.classList.contains('out')){wlOpen[cur.id]=wlOpen[cur.id]===sz?undefined:sz;tick1();renderProduct(true);requestAnimationFrame(()=>$('wlIn')&&$('wlIn').focus({preventScroll:true}));return}
+    picked[cur.id]=sz;delete wlOpen[cur.id];tick1();renderProduct(true);anim(s,[{transform:'scale(.94)'},{transform:'scale(1)'}],200);return}
+  if(e.target.closest('#bagPill'))return items()?openBag():null;
+  const g=e.target.closest('[data-go="orders"]');if(g){renderOrders();show('orders');return}
+  const tr=e.target.closest('[data-track]');if(tr){trackNo=tr.dataset.track;renderTrack(false);show('track');$('track').scrollTop=0;return}
+  if(e.target.closest('#scrim')){if(!$('dpay').hidden)return payClose();return closeBag()}
+  const inc=e.target.closest('[data-inc]');if(inc){bag[+inc.dataset.inc].q++;saveBag();renderBag();renderPills();return}
+  const dec=e.target.closest('[data-dec]');if(dec){const i=+dec.dataset.dec;bag[i].q--;if(!bag[i].q)bag.splice(i,1);saveBag();renderPills();if(!items())return closeBag();renderBag();return}
+  const sh=e.target.closest('[data-ship]');if(sh){ck.ship=sh.dataset.ship;if(ck.ship==='world'&&ck.pay==='cod')ck.pay='card';ck.errs={};tick1();const y=$('checkout').scrollTop;renderCheckout();$('checkout').scrollTop=y;return}
+  const py=e.target.closest('[data-pay]');if(py&&!py.disabled){ck.pay=py.dataset.pay;tick1();const y=$('checkout').scrollTop;renderCheckout();$('checkout').scrollTop=y;return}
+  if(e.target.closest('#payGo'))return payConfirm();
+  if(e.target.closest('#payNo'))return payClose();
+  const sk=e.target.closest('[data-skip]');if(sk){const x=orders.find(o=>o.no===sk.dataset.skip);x.skip=(x.skip||0)+1;saveOrder(x);orders=loadOrders();cloudSave();notify('success');renderTrack(false);return}
 });
-renderGrid();tick();setInterval(tick,1000);homeMain();back(false);
+document.addEventListener('input',e=>{const t=e.target;if(t.closest('#checkout')&&t.name in ck){ck[t.name]=t.value;if(ck.errs[t.name]){delete ck.errs[t.name];const f=t.closest('.fld');f.classList.remove('bad');f.querySelector('.err').textContent=''}}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='wlForm'){const v=$('wlIn').value.trim(),m=e.target.querySelector('p');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent='Enter an email like name@example.com.';m.className='bad';notify('error');return}
+    WL.push(cur.id+':'+wlOpen[cur.id]);try{localStorage.setItem('tufa-waitlist',JSON.stringify(WL))}catch(_){}cloudSave();notify('success');renderProduct(true)}
+  if(e.target.id==='eaForm'){const v=$('eaIn').value.trim().toUpperCase(),m=e.target.querySelector('p');
+    if(v===EA_CODE){EA=true;try{localStorage.setItem('tufa-ea','1')}catch(_){}cloudSave();notify('success');renderBag();if(cur)renderProduct(true)}
+    else{m.innerHTML=(v?'That code does not work.':'Enter the code.')+` The demo code is <b>${EA_CODE}</b>.`;m.className='bad';notify('error')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#checkout input')){e.preventDefault();e.target.blur()}});
+
+// ---------- clock ----------
+let outKey='';
+function renderAll(){
+  const d=drop();shown=d.state;document.body.dataset.state=d.state;
+  renderHero();renderGrid();renderPills();
+  if(cur&&!$('product').hidden)renderProduct(true);
+  if(!$('bag').hidden)renderBag();
+  if(!$('track').hidden)renderTrack(false);
+  if(!$('orders').hidden)renderOrders();
+  outKey=PRODUCTS.map(p=>p.sizes.map(s=>isOut(p.id,s)?1:0).join('')).join('|')+shown;
+  if($('bag').hidden&&$('dpay').hidden)setButtons();
+}
+setInterval(()=>{
+  const d=drop();if(d.state!==shown)return renderAll();
+  updateLive(d);
+  const key=PRODUCTS.map(p=>p.sizes.map(s=>isOut(p.id,s)?1:0).join('')).join('|')+shown;
+  if(key!==outKey)return renderAll();
+  document.querySelectorAll('[data-stk]').forEach(el=>{const [id,sz]=el.dataset.stk.split(':'),L=labelFor(id,sz);if(el.textContent!==L.t)el.textContent=L.t;el.closest('.size').classList.toggle('low',L.k==='low')});
+  document.querySelectorAll('[data-stkbar]').forEach(el=>{const [id,sz]=el.dataset.stkbar.split(':'),b=SIZE_STOCK[id][sz][0]||1;el.style.width=(shown==='before'?100:stockNow(id,sz)/b*100)+'%'});
+  if(!$('track').hidden&&Date.now()%5000<1000)renderTrack(false);
+},1000);
+
+// ---------- start: deep links via t.me/TufaDropBot?startapp=orders or =p_basalt (outside Telegram: ?startapp=) ----------
+renderAll();cloudLoad();
+const start=(inTG&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||Q.get('startapp')||'';
+if(start==='orders'){renderOrders();stack=['home'];show('orders')}
+else if(start.startsWith('p_')&&PRODUCTS.some(p=>p.id===start.slice(2)))openProduct(start.slice(2));
+else if(start.startsWith('o_')&&orders.some(o=>o.no===start.slice(2))){trackNo=start.slice(2);renderTrack(false);show('track')}
 </script>
 </body>
 </html>
