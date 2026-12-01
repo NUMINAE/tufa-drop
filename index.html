@@ -182,28 +182,20 @@ section{padding-block:96px}
 .wl-in p{margin:0;font-size:12px;color:#4A4744}
 .wl-in p.ok{color:var(--basalt);font-weight:600}
 .wl-in p.bad{color:#B23A10}
-/* stock per size in the product view, sample A: tiles */
+/* stock per size in the product view: size tiles */
 .pd .sizes.tiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;max-width:440px}
 .pd .sizes.tiles:has(> :only-child){max-width:160px}
-.pd .sizes.tiles .size{height:auto;min-height:74px;border-radius:16px;display:grid;gap:7px;align-content:center;justify-items:start;padding:10px 12px;text-align:left;font-size:13px}
+.pd .sizes.tiles .size{min-width:0;height:auto;min-height:74px;border-radius:16px;display:grid;gap:7px;align-content:start;justify-items:start;padding:10px 12px;text-align:left;font-size:13px;overflow:hidden}
 .pd .sizes.tiles .size b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;letter-spacing:0}
 .pd .sizes.tiles .size .tr{width:100%;height:5px;border-radius:99px;background:rgba(21,20,19,.14);overflow:hidden}
 .pd .sizes.tiles .size .tr i{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .6s ease}
-.pd .sizes.tiles .size small{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:none;white-space:nowrap}
+.pd .sizes.tiles .size small{font-family:var(--mono);font-size:10px;line-height:1.3;letter-spacing:.02em;text-transform:none;overflow-wrap:anywhere}
+@media (max-width:420px){.pd .sizes.tiles{gap:6px}.pd .sizes.tiles .size{padding:9px 9px}.pd .sizes.tiles .size small{font-size:9px}}
 .pd .sizes.tiles .size.low small{color:#B23A10}
 .pd .sizes.tiles .size[aria-pressed="true"].low small{color:var(--signal)}
 .pd .sizes.tiles .size[aria-pressed="true"] .tr{background:rgba(241,236,230,.25)}
 .pd .sizes.tiles .size.out{text-decoration:none}
 .pd .sizes.tiles .size.out b{text-decoration:line-through}
-/* sample B: rows */
-.srows{display:grid;gap:8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line)}
-.srow{display:grid;grid-template-columns:62px minmax(0,1fr) 132px;gap:12px;align-items:center;font-family:var(--mono);font-size:11px}
-.srow .tr{height:6px;border-radius:99px;background:rgba(21,20,19,.14);overflow:hidden}
-.srow .tr i{display:block;height:100%;border-radius:99px;background:var(--basalt);transition:width .6s ease}
-.srow.low .tr i{background:var(--signal)}
-.srow.low span:last-child{color:#B23A10}
-.srow.out{opacity:.5}
-.srow span:last-child{text-align:right;white-space:nowrap}
 /* bag: sold-out line and early access */
 .line .warn{display:block;margin-top:4px;font-size:12px;color:#B23A10;font-weight:600}
 .ea{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:rgba(214,154,138,.28)}
@@ -690,7 +682,6 @@ function stockLabel(id,sz){const n=stockNow(id,sz),st=shown;
   if(n===1)return {t:'Last one',k:'low'};
   if(n<=5)return {t:'Low: '+n+' left',k:'low'};
   return {t:n+' left',k:''};}
-const STOCK_UI=new URLSearchParams(location.search).get('stock')==='rows'?'rows':'tiles';
 // waitlist per size and early access, kept on this device only
 let WL=[];try{WL=JSON.parse(localStorage.getItem('tufa-waitlist')||'[]')}catch(e){}
 const onWL=(id,sz)=>WL.includes(id+':'+sz);
@@ -797,7 +788,7 @@ function sizeBtn(p,s,inPd){
   const out=shown==='sold'||isOut(p.id,s),sel=!out&&picked[p.id]===s,L=stockLabel(p.id,s),name=s==='ONE'?'One size':s;
   const lbl=out?`${name}, ${L.t.toLowerCase()}. Join the waitlist`:`${name}, ${L.t.toLowerCase()}`;
   const dot=onWL(p.id,s)?'<i class="wl-dot" aria-hidden="true"></i>':'';
-  if(inPd&&STOCK_UI==='tiles'){const n=stockNow(p.id,s),b=SIZE_STOCK[p.id][s][0]||1;
+  if(inPd){const n=stockNow(p.id,s),b=SIZE_STOCK[p.id][s][0]||1;
     return `<button class="size ${out?'out':''} ${L.k==='low'?'low':''}" data-p="${p.id}" data-s="${s}" aria-pressed="${sel}" ${out?`aria-expanded="${wlOpen[p.id]===s}"`:''} aria-label="${lbl}"><b>${name}${dot}</b><span class="tr"><i data-stkbar="${p.id}:${s}" style="width:${shown==='before'?100:n/b*100}%"></i></span><small data-stk="${p.id}:${s}">${L.t}</small></button>`}
   return `<button class="size ${out?'out':''}" data-p="${p.id}" data-s="${s}" aria-pressed="${sel}" ${out?`aria-expanded="${wlOpen[p.id]===s}"`:''} aria-label="${lbl}">${name==='One size'&&!inPd?'ONE':name}${dot}</button>`;
 }
@@ -821,7 +812,7 @@ let outKey='';
 function refreshStock(){
   const key=PRODUCTS.map(p=>p.sizes.map(s=>isOut(p.id,s)?1:0).join('')).join('|')+shown;
   if(key!==outKey){const first=!outKey;outKey=key;if(!first){renderGrid();renderPd(true);renderBag()}return}
-  document.querySelectorAll('[data-stk]').forEach(el=>{const [id,sz]=el.dataset.stk.split(':'),L=stockLabel(id,sz);if(el.textContent!==L.t)el.textContent=L.t;el.closest('.size,.srow')?.classList.toggle('low',L.k==='low')});
+  document.querySelectorAll('[data-stk]').forEach(el=>{const [id,sz]=el.dataset.stk.split(':'),L=stockLabel(id,sz);if(el.textContent!==L.t)el.textContent=L.t;el.closest('.size')?.classList.toggle('low',L.k==='low')});
   document.querySelectorAll('[data-stkbar]').forEach(el=>{const [id,sz]=el.dataset.stkbar.split(':'),b=SIZE_STOCK[id][sz][0]||1;el.style.width=(shown==='before'?100:stockNow(id,sz)/b*100)+'%'});
   PRODUCTS.forEach(p=>{const el=document.querySelector(`[data-sl="${p.id}"]`);if(!el)return;const L=stockLine(p),h=(L.k==='low'?'<i class="dot"></i>':'')+L.t;if(el.innerHTML!==h){el.innerHTML=h;el.className='stock-line '+L.k}});
 }
@@ -848,8 +839,7 @@ function pdHTML(id){
         <div class="pd-price"><b class="num">$${p.price}</b><span class="mono">300 units</span></div>
         <p>${esc(p.desc)}</p>
         <div class="pd-size-head"><span class="mono">Size</span>${sizes[0]!=='ONE'?'<button class="linkbtn" data-sg>Size guide</button>':''}</div>
-        <div class="sizes ${STOCK_UI==='tiles'?'tiles':''}" style="--n:${p.sizes.length}" role="group" aria-label="Size">${p.sizes.map(s=>sizeBtn(p,s,true)).join('')}</div>
-        ${STOCK_UI==='rows'&&!gone?`<div class="srows" aria-label="Stock per size">${p.sizes.map(s0=>{const L=stockLabel(id,s0),n=stockNow(id,s0),b=SIZE_STOCK[id][s0][0]||1;return `<div class="srow ${L.k}"><span>${s0==='ONE'?'One size':s0}</span><span class="tr"><i data-stkbar="${id}:${s0}" style="width:${shown==='before'?100:n/b*100}%"></i></span><span data-stk="${id}:${s0}">${L.t}</span></div>`}).join('')}</div>`:''}
+        <div class="sizes tiles" style="--n:${p.sizes.length}" role="group" aria-label="Size">${p.sizes.map(s=>sizeBtn(p,s,true)).join('')}</div>
         ${wlHTML(p,'p')}
         ${addBtn('pd-add')}
         <p class="pd-ship">${gone?'Sold out. Tap a size to join its waitlist.':shown==='before'?(EA?'Early access is unlocked: you can check out now.':'Checkout opens at 20:00, or earlier with an early-access code.'):'Ships within 2 days of the drop.'} Concept store: nothing is charged or shipped.</p>
