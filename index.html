@@ -566,7 +566,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle" style="padding:0">
-    <img src="img/hero.jpg" alt="A model in a rose tee and grey cargo pants stands in a pink tuff stone archway">
+    <img src="img/web/hero-1024.webp" srcset="img/web/hero-640.webp 640w, img/web/hero-1024.webp 1024w" sizes="100vw" fetchpriority="high" alt="A model in a rose tee and grey cargo pants stands in a pink tuff stone archway">
     <div class="wrap hero-inner" id="heroInner">
       <div class="drop-label">
         <span class="chip hot">Drop 01</span>
@@ -613,7 +613,7 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 
   <section id="story" class="wrap" aria-labelledby="storyTitle">
     <div class="story">
-      <div class="stone"><img src="img/look-detail.jpg" alt="Hands adjusting the strap of an orange crossbody bag over a black hoodie"></div>
+      <div class="stone"><img src="img/web/look-detail-1024.webp" srcset="img/web/look-detail-640.webp 640w, img/web/look-detail-1024.webp 1024w" sizes="(max-width:760px) 100vw, 50vw" loading="lazy" alt="Hands adjusting the strap of an orange crossbody bag over a black hoodie"></div>
       <div>
         <p class="mono" style="color:var(--tuff-deep);margin-bottom:14px">The story</p>
         <h2 id="storyTitle">Built from the city</h2>
@@ -797,7 +797,7 @@ function renderGrid(){
     const one=p.sizes.length===1;
     if(one&&!picked[p.id])picked[p.id]=p.sizes[0];
     return `<article class="card">
-      <a class="ph open" href="#p/${DETAILS[p.id].slug}" data-open="${p.id}" aria-label="${esc(p.name)}: details, sizes and care"><img src="${p.img}" alt="${esc(p.name)} in ${esc(p.colour.toLowerCase())}"><span class="tag mono">${esc(p.colour)}</span></a>
+      <a class="ph open" href="#p/${DETAILS[p.id].slug}" data-open="${p.id}" aria-label="${esc(p.name)}: details, sizes and care"><img ${pic(p.img,'(max-width:600px) 92vw, 340px')} alt="${esc(p.name)} in ${esc(p.colour.toLowerCase())}"><span class="tag mono">${esc(p.colour)}</span></a>
       <div class="meta"><h3><a href="#p/${DETAILS[p.id].slug}" data-open="${p.id}">${esc(p.name)}</a></h3><span class="price num">$${p.price}</span></div>
       <p class="desc">${esc(p.desc)}</p>
       <div class="sizes" role="group" aria-label="${esc(p.name)} size">
@@ -845,7 +845,7 @@ function refreshStock(){
 }
 let pdId=null,pdDepth=0,pdReturn=null,afterClose=null;
 const runAfterClose=()=>{if(!afterClose)return;const f=afterClose;afterClose=null;setTimeout(()=>requestAnimationFrame(f),30)};
-const slide=(g,name,i)=>`<figure class="g-slide"><img src="${g.img}" alt="${i?esc(name)+' worn, '+(g.cap||''):esc(name)}" ${i?'loading="lazy"':''} style="${g.z?`transform-origin:${g.x}% ${g.y}%;transform:scale(${g.z})`:''}">${g.cap?`<figcaption>${g.cap}</figcaption>`:''}</figure>`;
+const slide=(g,name,i)=>`<figure class="g-slide"><img ${pic(g.img,'(max-width:900px) 100vw, 560px')} alt="${i?esc(name)+' worn, '+(g.cap||''):esc(name)}" ${i?'loading="lazy"':''} style="${g.z?`transform-origin:${g.x}% ${g.y}%;transform:scale(${g.z})`:''}">${g.cap?`<figcaption>${g.cap}</figcaption>`:''}</figure>`;
 function pdHTML(id){
   const p=PRODUCTS.find(x=>x.id===id),d=DETAILS[id],gone=shown==='sold',sz=picked[id];
   const sizes=Object.keys(d.rows);
@@ -876,7 +876,7 @@ function pdHTML(id){
           <details class="acc"><summary>Care<i>+</i></summary><div class="in"><ul>${d.care.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></details>
         </div>
       </div>
-      <div class="ctl"><h3>Complete the look</h3><div class="ctl-row">${d.look.map(oid=>{const o=PRODUCTS.find(x=>x.id===oid);return `<a class="mini" href="#p/${DETAILS[oid].slug}" data-open="${oid}"><div class="ph"><img src="${o.img}" alt="" loading="lazy"></div><b>${esc(o.name)}</b><span class="num">$${o.price}</span></a>`}).join('')}</div></div>
+      <div class="ctl"><h3>Complete the look</h3><div class="ctl-row">${d.look.map(oid=>{const o=PRODUCTS.find(x=>x.id===oid);return `<a class="mini" href="#p/${DETAILS[oid].slug}" data-open="${oid}"><div class="ph"><img ${pic(o.img,'180px')} alt="" loading="lazy"></div><b>${esc(o.name)}</b><span class="num">$${o.price}</span></a>`}).join('')}</div></div>
     </div>
     <div class="pd-sticky"><b class="num">$${p.price}</b>${addBtn('')}</div>`;
 }
@@ -913,7 +913,7 @@ addEventListener('popstate',routePd);addEventListener('hashchange',routePd);
 WIDE.addEventListener('change',()=>{if(!pdId)return;PD_MODE=WIDE.matches?'panel':'page';$('pd').className='pd '+PD_MODE;$('pdScrim').hidden=PD_MODE!=='panel';renderPd(true)});
 
 function renderStrip(){
-  $('strip').innerHTML=LOOKS.map((l,i)=>`<figure><button class="lb-open" data-lb="${i}" aria-label="Open look 0${i+1} full screen: ${esc(l.cap)}"><img src="${l.img}" alt="${esc(l.alt)}" loading="lazy"><span class="lb-hint mono">Shop the look</span></button><figcaption><span class="mono">Look 0${i+1}</span><span>${esc(l.cap)}</span></figcaption></figure>`).join('');
+  $('strip').innerHTML=LOOKS.map((l,i)=>`<figure><button class="lb-open" data-lb="${i}" aria-label="Open look 0${i+1} full screen: ${esc(l.cap)}"><img ${pic(l.img,'(max-width:900px) 100vw, 720px')} alt="${esc(l.alt)}" loading="lazy"><span class="lb-hint mono">Shop the look</span></button><figcaption><span class="mono">Look 0${i+1}</span><span>${esc(l.cap)}</span></figcaption></figure>`).join('');
 }
 // ---------- lookbook viewer: full screen, swipe or arrow keys, dots on each piece open a small card, then the product ----------
 let lbAt=-1,lbPin=null;
@@ -922,13 +922,13 @@ function lbHTML(){
   <button class="lb-arrow prev" data-lbgo="-1" aria-label="Previous look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="lb-arrow next" data-lbgo="1" aria-label="Next look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="lb-track" id="lbTrack">${LOOKS.map((l,i)=>`<section class="lb-slide" aria-label="Look 0${i+1}">
-    <div class="lb-frame"><img src="${l.img}" alt="${esc(l.alt)}" ${i?'loading="lazy"':''}>
+    <div class="lb-frame"><img ${pic(l.img,'(max-width:760px) 82vw, 30vw')} alt="${esc(l.alt)}" ${i?'loading="lazy"':''}>
       ${l.pins.map(([id,x,y],k)=>{const p=PRODUCTS.find(q=>q.id===id);return `<button class="lb-pin" style="left:${x}%;top:${y}%" data-pin="${i}:${k}" aria-label="${esc(p.name)}, $${p.price}"><i></i></button>`}).join('')}
       <div class="lb-card" id="lbCard${i}" hidden></div></div>
     <div class="lb-info"><span class="mono lb-k">Look 0${i+1}</span><h3>${esc(l.cap)}</h3>
-      <div class="lb-pieces"><span class="mono lb-in">In this look</span>${[...new Set(l.pins.map(p=>p[0]))].map(id=>{const p=PRODUCTS.find(q=>q.id===id);return `<button class="lb-piece" data-open="${id}" data-hl="${i}:${id}"><img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><span class="num">$${p.price}</span></span><span class="see">See it</span></button>`}).join('')}</div></div>
+      <div class="lb-pieces"><span class="mono lb-in">In this look</span>${[...new Set(l.pins.map(p=>p[0]))].map(id=>{const p=PRODUCTS.find(q=>q.id===id);return `<button class="lb-piece" data-open="${id}" data-hl="${i}:${id}"><img ${pic(p.img,'44px')} alt=""><span><b>${esc(p.name)}</b><span class="num">$${p.price}</span></span><span class="see">See it</span></button>`}).join('')}</div></div>
   </section>`).join('')}</div>
-  <div class="lb-thumbs">${LOOKS.map((l,i)=>`<button data-lbto="${i}" aria-label="Look 0${i+1}"><img src="${l.img}" alt=""></button>`).join('')}</div>`;
+  <div class="lb-thumbs">${LOOKS.map((l,i)=>`<button data-lbto="${i}" aria-label="Look 0${i+1}"><img ${pic(l.img,'52px')} alt=""></button>`).join('')}</div>`;
 }
 function lbOpen(i,push){
   const el=$('lb');if(!el.innerHTML)el.innerHTML=lbHTML();
@@ -954,7 +954,7 @@ function lbMark(i){if(i===lbAt)return;lbAt=i;$('lbCount').textContent=`Look 0${i
 function lbPinShow(i,k){
   const [id,x,y]=LOOKS[i].pins[k],p=PRODUCTS.find(q=>q.id===id),c=$('lbCard'+i);
   if(lbPin===i+':'+k){lbPinHide();return}lbPinHide();lbPin=i+':'+k;
-  c.innerHTML=`<img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><span class="num">$${p.price}</span></span><a class="btn dark" href="#p/${DETAILS[id].slug}" data-open="${id}">See it</a>`;
+  c.innerHTML=`<img ${pic(p.img,'44px')} alt=""><span><b>${esc(p.name)}</b><span class="num">$${p.price}</span></span><a class="btn dark" href="#p/${DETAILS[id].slug}" data-open="${id}">See it</a>`;
   c.style.left=x+'%';c.style.top=y+'%';c.classList.toggle('left',x>55);c.classList.toggle('up',y>62);c.hidden=false;
   document.querySelector(`[data-pin="${i}:${k}"]`).classList.add('on');
 }
@@ -1008,7 +1008,7 @@ function renderBag(){
   if(st==='bag'){
     B.innerHTML=!bag.length?'<p class="empty">Your bag is empty. Pick a size on any piece to add it.</p>'
       :'<div class="lines">'+bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line">
-        <img src="${p.img}" alt="">
+        <img ${pic(p.img,'72px')} alt="">
         <div><h4>${esc(p.name)}</h4><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>${shown==='live'&&isOut(l.id,l.s)?'<span class="warn">Sold out while in your bag. Remove it to check out.</span>':''}
           <div class="qty"><button data-dec="${i}" aria-label="One fewer ${esc(p.name)}">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more ${esc(p.name)}">+</button></div></div>
         <span class="num">${money(p.price*l.q)}</span></div>`}).join('')+'</div>';

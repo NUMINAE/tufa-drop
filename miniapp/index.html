@@ -402,7 +402,7 @@ function renderHero(){
       <div class="segs">${PIECES.map(p=>`<div data-seg="${p.id}"><div class="tr"><i></i></div></div>`).join('')}</div></div>`}
   else{chips=`<span class="chip out">Sold out</span><span class="chip">Gone in 2 hours</span>`;
     body=`<div class="live"><div class="row"><span class="mono">Drop 01</span><span class="mono">Closed</span></div><b>1,500 units, all gone</b></div>`}
-  $('hero').innerHTML=`<img src="img/look-arch.jpg" alt="A model in a dusty rose tee under a pink stone arch"><div class="in"><div class="chips">${chips}</div><h1>Pink<br>City${d.state==='sold'?'<span class="stamp">Sold out</span>':''}</h1>${body}</div>`;
+  $('hero').innerHTML=`<img ${pic('img/look-arch.jpg','100vw')} alt="A model in a dusty rose tee under a pink stone arch"><div class="in"><div class="chips">${chips}</div><h1>Pink<br>City${d.state==='sold'?'<span class="stamp">Sold out</span>':''}</h1>${body}</div>`;
   document.querySelectorAll('.dswitch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.state===d.state));
   updateLive(d);
 }
@@ -413,7 +413,7 @@ function updateLive(d){
 }
 function renderGrid(){
   $('grid').innerHTML=PRODUCTS.map(p=>{const t=cardTag(p);return `<button class="card" data-open="${p.id}">
-    <div class="ph"><img src="${p.img}" alt="${esc(p.name)}">${t?`<span class="tag ${t[1]}">${t[0].toUpperCase()}</span>`:''}</div>
+    <div class="ph"><img ${pic(p.img,'50vw')} alt="${esc(p.name)}">${t?`<span class="tag ${t[1]}">${t[0].toUpperCase()}</span>`:''}</div>
     <h3>${esc(p.name)}</h3><div class="meta"><span class="mono">${esc(p.colour)}</span><span class="price num">${money(p.price)}</span></div></button>`}).join('');
 }
 function renderPills(){$('count').textContent=items();$('ordPill').hidden=!orders.length;$('ordCount').textContent=orders.length}
@@ -430,7 +430,7 @@ function renderProduct(keep){
   if(picked[p.id]&&outNow(p.id,picked[p.id]))delete picked[p.id];
   if(p.sizes.length===1&&!outNow(p.id,'ONE'))picked[p.id]='ONE';
   const note=shown==='sold'?'Drop 01 is sold out. Tap a size to join its waitlist.':shown==='before'?(EA?'Early access is unlocked: you can check out now.':`Checkout opens ${dateOf(drop().next)} at 20:00, or earlier with an early-access code.`):'Live now. Sizes go fast.';
-  v.innerHTML=`<div class="pimg"><img src="${p.img}" alt="${esc(p.name)}"></div>
+  v.innerHTML=`<div class="pimg"><img ${pic(p.img,'100vw')} alt="${esc(p.name)}"></div>
   <div class="pbody">
     <div class="chips"><span class="chip ${shown==='live'?'hot':''}">${shown==='live'?'Live now':shown==='sold'?'Sold out':'Drop 01'}</span><span class="chip">${esc(p.colour)}</span></div>
     <h2>${esc(p.name)}</h2>
@@ -451,7 +451,7 @@ function openProduct(id){cur=PRODUCTS.find(p=>p.id===id);haptic('light');renderP
 function addToBag(){const p=cur,sz=picked[p.id];if(!sz||outNow(p.id,sz))return;
   const l=bag.find(x=>x.id===p.id&&x.s===sz);l?l.q++:bag.push({id:p.id,s:sz,q:1});saveBag();
   notify('success');renderPills();anim($('count'),[{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],360);
-  const t=$('toast');t.innerHTML=`<img src="${p.img}" alt=""><span><b>Added to bag</b><br>${esc(p.name)} · ${sz==='ONE'?'one size':sz}</span>`;t.hidden=false;
+  const t=$('toast');t.innerHTML=`<img ${pic(p.img,'64px')} alt=""><span><b>Added to bag</b><br>${esc(p.name)} · ${sz==='ONE'?'one size':sz}</span>`;t.hidden=false;
   anim(t,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(8px)'}],1800).onfinish=()=>{t.hidden=true};
   main(`View bag · ${items()}`,openBag)}
 
@@ -459,7 +459,7 @@ function addToBag(){const p=cur,sz=picked[p.id];if(!sz||outNow(p.id,sz))return;
 function renderBag(){
   const locked=shown==='before'&&!EA,gone=shown==='live'&&bag.some(l=>isOut(l.id,l.s));
   $('bag').innerHTML=`<span class="handle"></span><h2>Your bag</h2>
-  ${bag.length?bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>${shown==='live'&&isOut(l.id,l.s)?'<span class="warn">Sold out while in your bag. Remove it to check out.</span>':''}
+  ${bag.length?bag.map((l,i)=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><img ${pic(p.img,'40px')} alt=""><div><b>${esc(p.name)}</b><span class="mono">${esc(p.colour)} · ${l.s==='ONE'?'one size':l.s}</span>${shown==='live'&&isOut(l.id,l.s)?'<span class="warn">Sold out while in your bag. Remove it to check out.</span>':''}
     <div class="step"><button data-dec="${i}" aria-label="One fewer ${esc(p.name)}">−</button><span class="num">${l.q}</span><button data-inc="${i}" aria-label="One more ${esc(p.name)}">+</button></div></div><span class="amt num">${money(p.price*l.q)}</span></div>`}).join(''):'<p class="empty">Your bag is empty.</p>'}
   <div class="sum"><div><span>Subtotal</span><span class="num">${money(subtotal())}</span></div></div>
   ${bag.length&&locked?`<form class="box" id="eaForm" novalidate><label for="eaIn">Early-access code</label><div class="r"><input id="eaIn" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button class="b" type="submit">Unlock</button></div><p>Demo code: <b>${EA_CODE}</b></p></form>`:bag.length&&shown==='before'?'<span class="ea-ok">Early access unlocked</span>':''}`;
@@ -539,7 +539,7 @@ function stageWhen(o,i){const t=stageTimes(o)[i];if(t===null)return o.ship==='pi
 function renderTrack(fresh){
   const o=orders.find(x=>x.no===trackNo);if(!o)return;
   const st=orderStage(o),S=STAGES[o.ship],v=$('track'),y=v.scrollTop;
-  const itemsHTML=`<div class="items">${o.lines.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="l"><img src="${p.img}" alt=""><span><b>${esc(p.name)}</b><br><span class="mono" style="color:#6F6B67">${l.s==='ONE'?'one size':l.s} · ×${l.q}</span></span><span class="num">${money(p.price*l.q)}</span></div>`}).join('')}
+  const itemsHTML=`<div class="items">${o.lines.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="l"><img ${pic(p.img,'44px')} alt=""><span><b>${esc(p.name)}</b><br><span class="mono" style="color:#6F6B67">${l.s==='ONE'?'one size':l.s} · ×${l.q}</span></span><span class="num">${money(p.price*l.q)}</span></div>`}).join('')}
     <div class="t"><span>Total · ${PAY[o.pay].n}${o.pay==='cod'?'':' (demo)'}</span><span class="num">${money(o.total)}</span></div></div>`;
   const msgs=S.slice(0,st+1).map((s,i)=>`<div class="bubble"><span class="who">TUFA Drop</span><span>${s[1]}${i===0?` Order ${o.no}.`:''}</span><time>${stageWhen(o,i)}</time></div>`).join('');
   const skip=st<3?`<button class="skip" data-skip="${o.no}">Demo: next stage →</button>`:'';
@@ -556,7 +556,7 @@ function renderTrack(fresh){
 }
 function renderOrders(){
   $('orders').innerHTML=`<div class="olist"><h2>Your orders</h2>${orders.length?orders.map(o=>{const st=orderStage(o),p=PRODUCTS.find(x=>x.id===o.lines[0].id);
-    return `<button class="ocard" data-track="${o.no}"><img src="${p.img}" alt=""><span><b class="num">${o.no}</b><small>${(n=>n+(n===1?' item':' items'))(o.lines.reduce((a,l)=>a+l.q,0))} · ${money(o.total)} · ${o.from==='web'?'web':'Telegram'}</small></span><span class="ost ${st<3?'go':''}">${STAGES[o.ship][st][0]}</span></button>`}).join(''):'<p class="empty">No orders yet. Your demo orders show up here, from the drop page too when opened in the same browser.</p>'}
+    return `<button class="ocard" data-track="${o.no}"><img ${pic(p.img,'52px')} alt=""><span><b class="num">${o.no}</b><small>${(n=>n+(n===1?' item':' items'))(o.lines.reduce((a,l)=>a+l.q,0))} · ${money(o.total)} · ${o.from==='web'?'web':'Telegram'}</small></span><span class="ost ${st<3?'go':''}">${STAGES[o.ship][st][0]}</span></button>`}).join(''):'<p class="empty">No orders yet. Your demo orders show up here, from the drop page too when opened in the same browser.</p>'}
     <p class="preview-tag" style="text-align:center">Orders are kept on this device${cloud?' and with this bot in Telegram':''}.</p></div>`}
 
 // ---------- events ----------

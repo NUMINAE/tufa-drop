@@ -1,4 +1,5 @@
 // TUFA Drop 01: shared drop logic for the drop page and the Telegram Mini App.
+// Photos: originals stay in img/; pages load the WebP copies in img/web/ (640 and 1024 px wide) through pic().
 // One file so the countdown, the three drop states, stock per size, early access and saved orders
 // always match on both. Concept store: nothing is for sale, charged, sent or shipped.
 const PRODUCTS=[
@@ -91,3 +92,9 @@ function stageTimes(o){const d=Math.max(orderDropAt(o),o.at),m=6e4,h=36e5;
   return o.ship==='pickup'?[o.at,d+20*m,d+16*h,null]:o.ship==='world'?[o.at,d+24*h,d+48*h,d+7*24*h]:[o.at,d+20*m,d+45*m,d+2*h]}
 function orderStage(o,now=Date.now()){const t=stageTimes(o);let i=0;t.forEach((x,k)=>{if(x!==null&&now>=x)i=k});return Math.min(3,i+(o.skip||0))}
 const timeOf=t=>{const d=new Date(t+YER);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+
+// ---------- photos: pick the lighter web copy ----------
+// path is the original ('img/product-tee.jpg'); sizes says how wide the image is shown, so the browser can take the 640 px copy.
+const ASSET=location.pathname.includes('/miniapp/')?'../':'';
+function pic(path,sizes='100vw'){const a=ASSET+'img/web/'+path.replace(/^.*\//,'').replace(/\.jpg$/,'');
+  return `src="${a}-1024.webp" srcset="${a}-640.webp 640w, ${a}-1024.webp 1024w" sizes="${sizes}"`}
