@@ -377,16 +377,7 @@ body.lb-on .demo-switch{display:none}
 .lb-piece .num{font-family:var(--mono);font-size:12px;opacity:.75}
 .lb-piece .see{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:7px 11px}
 
-/* sample A: dark stage */
-.lb.stage{background:#100F0E;color:var(--bone)}
-.lb.stage .lb-slide{grid-template-rows:minmax(0,1fr) auto;gap:14px}
-.lb.stage .lb-frame{height:min(calc(100svh - 224px),calc((100vw - 180px) * 1.25))}
-.lb.stage .lb-info{display:flex;align-items:center;gap:14px;text-align:center}
-.lb.stage .lb-info .lb-k,.lb.stage .lb-pieces{display:none}
-.lb.stage .lb-info h3{font-size:24px;letter-spacing:.01em}
-.lb.stage .lb-arrow{color:var(--bone);border-color:rgba(241,236,230,.35)}
-
-/* sample B: split with the pieces listed */
+/* split: the photo next to the pieces in it */
 .lb.split{background:var(--bone);color:var(--basalt)}
 .lb.split .lb-slide{grid-template-columns:auto minmax(260px,380px);gap:56px;justify-content:center;align-items:center}
 .lb.split .lb-frame{height:min(calc(100svh - 184px),calc((100vw - 560px) * 1.25))}
@@ -401,7 +392,6 @@ body.lb-on .demo-switch{display:none}
 
 @media (max-width:900px){
   .lb-arrow{display:none}
-  .lb.stage .lb-frame{height:auto;width:min(100%,calc((100svh - 216px) * .8))}
   .lb.split .lb-slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:14px;align-content:start;padding-top:2px;overflow-y:auto}
   .lb.split .lb-frame{height:auto;width:min(100%,calc(58svh * .8));justify-self:center}
   .lb.split .lb-info{gap:10px}
@@ -926,7 +916,6 @@ function renderStrip(){
   $('strip').innerHTML=LOOKS.map((l,i)=>`<figure><button class="lb-open" data-lb="${i}" aria-label="Open look 0${i+1} full screen: ${esc(l.cap)}"><img src="${l.img}" alt="${esc(l.alt)}" loading="lazy"><span class="lb-hint mono">Shop the look</span></button><figcaption><span class="mono">Look 0${i+1}</span><span>${esc(l.cap)}</span></figcaption></figure>`).join('');
 }
 // ---------- lookbook viewer: full screen, swipe or arrow keys, dots on each piece open a small card, then the product ----------
-const LB_UI=new URLSearchParams(location.search).get('lb')==='split'?'split':'stage';
 let lbAt=-1,lbPin=null;
 function lbHTML(){
   return `<div class="lb-top"><span class="mono" id="lbCount"></span><button class="lb-x" data-lbclose aria-label="Close the lookbook">×</button></div>
@@ -943,7 +932,7 @@ function lbHTML(){
 }
 function lbOpen(i,push){
   const el=$('lb');if(!el.innerHTML)el.innerHTML=lbHTML();
-  el.className='lb '+LB_UI;el.hidden=false;document.body.classList.add('lb-on');document.documentElement.style.overflow='hidden';
+  el.className='lb split';el.hidden=false;document.body.classList.add('lb-on');document.documentElement.style.overflow='hidden';
   lbGo(i,false);
   if(push)history.pushState(null,'','#look/'+(i+1));
   requestAnimationFrame(()=>el.querySelector('.lb-x').focus({preventScroll:true}));
