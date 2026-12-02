@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TUFA Pink City</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/web/apple-touch-icon.png">
 <meta name="description" content="TUFA Drop 01, Pink City: a concept streetwear drop for Yerevan. Brand, product shots, lookbook and store, designed and built by Numinae Studio.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TUFA · Drop 01 · Pink City">
@@ -431,6 +433,15 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
 .foot .logo{font-size:72px}
 .foot p{margin:0;max-width:52ch;color:#4A4744;font-size:14px}
+.foot-brand{display:grid;gap:14px;align-content:start}
+.foot-links{display:grid;grid-template-columns:repeat(2,minmax(180px,auto));gap:24px 56px}
+.foot-links div{display:grid;gap:14px;align-content:start}
+.foot-links .mono{color:#8E8A85;font-size:10px}
+.foot-links a{display:grid;gap:3px;text-decoration:none;font-family:var(--body);font-weight:600;font-size:16px;letter-spacing:0;text-transform:none}
+.foot-links small{font-family:var(--body);letter-spacing:0;text-transform:none}
+.foot-links a:hover{color:var(--tuff-deep)}
+.foot-links small{font-weight:400;font-size:13px;color:#6F6B67}
+@media (max-width:640px){.foot-links{grid-template-columns:1fr 1fr;gap:24px}}
 
 /* bag drawer */
 .scrim{position:fixed;inset:0;background:rgba(21,20,19,.45);z-index:70}
@@ -643,8 +654,14 @@ footer{padding-block:56px 104px;border-top:1px solid var(--line);margin-top:96px
 
 <footer>
   <div class="wrap foot">
-    <span class="logo">TUFA</span>
-    <p>TUFA is a fictional brand. This concept storefront was designed and built by Numinae Studio to show a streetwear drop end to end: brand, product imagery, lookbook and store. Nothing here is for sale.</p>
+    <div class="foot-brand">
+      <span class="logo">TUFA</span>
+      <p>TUFA is a made-up brand. This store was designed and built by Numinae Studio to show a streetwear drop end to end: brand, product photos, lookbook, store and a Telegram Mini App. Nothing here is for sale and nothing is charged.</p>
+    </div>
+    <nav class="foot-links" aria-label="More">
+      <div><span class="mono">Made by</span><a href="https://numinae.github.io">Numinae Studio<small>numinae.github.io</small></a><a href="https://t.me/NuminaeStudio" target="_blank" rel="noopener">Start a project<small>@NuminaeStudio on Telegram</small></a></div>
+      <div><span class="mono">TUFA</span><a href="https://t.me/TufaDropBot?startapp" target="_blank" rel="noopener">The drop in Telegram<small>@TufaDropBot</small></a><a href="https://github.com/NUMINAE/tufa-drop" target="_blank" rel="noopener">How it's built<small>Code on GitHub</small></a></div>
+    </nav>
   </div>
 </footer>
 
