@@ -6,6 +6,8 @@
 <title>Wrong stairs · TUFA</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/tufa-drop/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/tufa-drop/img/web/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/tufa-drop/img/web/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
@@ -32,33 +34,20 @@ a{color:inherit}
 .photo p{max-width:44ch;font-size:17px;margin:0 0 24px;color:rgba(241,236,230,.85)}
 .photo .btn.ghost{color:var(--bone)}
 .photo .bottom{display:grid;gap:6px;max-width:900px}
-/* type */
-.type{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:24px max(24px,env(safe-area-inset-left,0px)) calc(28px + env(safe-area-inset-bottom,0px))}
-.type main{align-self:center;display:grid;gap:22px;max-width:1200px}
-.type .k{color:var(--signal)}
-.type h1{font-family:var(--display);font-weight:900;font-size:clamp(76px,14vw,210px);line-height:.82;text-transform:uppercase;margin:0}
-.type h1 s{text-decoration-thickness:.08em;text-decoration-color:var(--signal)}
-.type p{font-size:18px;max-width:46ch;margin:0;color:#3B3836}
-.type .btn.ghost{color:var(--basalt)}
-.type footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .top{display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script>
-// Two looks for review (?v=photo|type). Links are absolute because GitHub Pages serves this page for any missing address.
-const v=new URLSearchParams(location.search).get('v')==='type'?'type':'photo';
+// Links are absolute because GitHub Pages serves this page for any missing address under /tufa-drop/.
 const asked=location.pathname.replace('/tufa-drop','')||'/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const links=`<div class="row"><a class="btn primary" href="/tufa-drop/">Back to the drop</a><a class="btn ghost" href="/tufa-drop/#lookbook">See the lookbook</a></div>`;
-document.getElementById('root').outerHTML=v==='photo'?`<div class="photo">
+document.getElementById('root').outerHTML=`<div class="photo">
   <img src="/tufa-drop/img/web/look-stairs-1024.webp" srcset="/tufa-drop/img/web/look-stairs-640.webp 640w, /tufa-drop/img/web/look-stairs-1024.webp 1024w" sizes="100vw" alt="A man in a black hoodie sitting on pink stone stairs">
   <div class="top"><a class="logo" href="/tufa-drop/">TUFA</a><span class="mono">Error 404</span></div>
-  <div class="bottom"><p class="big">404</p><h1>Wrong stairs</h1><p>Nothing lives at <span class="mono" style="font-size:12px">${esc(asked)}</span>. Drop 01 is one flight down.</p>${links}</div></div>`
- :`<div class="type"><div class="top"><a class="logo" href="/tufa-drop/">TUFA</a><span class="mono">Error 404</span></div>
-  <main><span class="mono k">Nothing at ${esc(asked)}</span><h1>Wrong<br><s>stairs</s></h1><p>This page isn't part of Drop 01. The drop, the lookbook and the store are one flight down.</p>${links}</main>
-  <footer><span class="note">TUFA is a made-up brand by Numinae. Nothing is for sale.</span><a class="note" href="https://numinae.github.io">numinae.github.io</a></footer></div>`;
+  <div class="bottom"><p class="big">404</p><h1>Wrong stairs</h1><p>Nothing lives at <span class="mono" style="font-size:12px">${esc(asked)}</span>. Drop 01 is one flight down.</p>${links}</div></div>`;
 </script>
 </body>
 </html>
