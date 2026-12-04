@@ -21,6 +21,8 @@
 <meta name="twitter:description" content="TUFA Drop 01 as a Telegram Mini App: live drop, stock per size, demo checkout and order tracking inside Telegram. A made-up brand by Numinae; nothing is for sale.">
 <meta name="twitter:image" content="https://numinae.github.io/tufa-drop/img/web/share.jpg">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>window.STAGE={"title": ["TUFA", "Mini App"], "text": "Drop 01 inside Telegram: stock per size, a demo checkout and order tracking.", "open": ["t.me/TufaDropBot", "https://t.me/TufaDropBot?startapp"], "small": "Concept store by Numinae · nothing is for sale, nothing is charged", "back": ["TUFA drop page", "../"], "base": {"font": "'Instrument Sans',system-ui,sans-serif", "mono": "'Martian Mono',ui-monospace,monospace", "h1": "900 88px/.86 'Big Shoulders Display',Impact,sans-serif", "h1-ls": "0", "h1-tt": "uppercase", "e1": "#f3d2c8", "e2": "#9E5A4A", "bg": "#D69A8A", "fg": "#151413", "mut": "rgba(21,20,19,.8)", "btn": "#151413", "btn-fg": "#F1ECE6", "bar": "#F1ECE6", "status": "#151413", "glow": "radial-gradient(closest-side,rgba(158,90,74,.6),transparent)", "frame": "linear-gradient(150deg,#f3d2c8,#c98674 50%,#e7b6a8)", "shadow": "inset 0 1px 0 rgba(255,255,255,.6),0 60px 100px -40px rgba(60,20,10,.55)"}}</script>
+<script src="stage.js"></script>
 <script src="../shared/drop-core.js"></script>
 <style>
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/big-shoulders-display-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -307,6 +309,8 @@ body[data-state="sold"] .hero img{filter:grayscale(1) brightness(.75)}
 
 <footer class="tg-main"><button id="mainBtn" hidden></button></footer>
 <script>
+(()=>{
+if(window.__STAGE)return; // the laptop view shows this page inside a phone instead (stage.js)
 // TUFA Drop 01 as a Telegram Mini App. The drop clock, stock, early access and orders come from
 // shared/drop-core.js, so this app and the drop page always show the same drop.
 // Inside Telegram the header, Back button and Main Button are Telegram's own; outside Telegram (or with ?demo)
@@ -632,6 +636,7 @@ const start=(inTG&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||Q.get('sta
 if(start==='orders'){renderOrders();stack=['home'];show('orders')}
 else if(start.startsWith('p_')&&PRODUCTS.some(p=>p.id===start.slice(2)))openProduct(start.slice(2));
 else if(start.startsWith('o_')&&orders.some(o=>o.no===start.slice(2))){trackNo=start.slice(2);renderTrack(false);show('track')}
+})();
 </script>
 </body>
 </html>
