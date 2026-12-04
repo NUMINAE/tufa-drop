@@ -61,9 +61,9 @@ docs/preview.webp     the picture at the top of this file
 - **Photos:** the originals in `img/` are never changed. Pages load the WebP copies through `pic()`, which lets each image take the 640 or 1024 px copy for the size it is shown at.
 - **The bot** has no backend. BotFather points its menu button and Main Mini App at `https://numinae.github.io/tufa-drop/miniapp/`. Tapping Start gets no reply. People use the menu button or the `?startapp` link.
 - **Payments** are a demo only. There is no payment provider, no invoice and no card field.
-- **Publishing:** GitHub Pages builds the site from the `gh-pages` branch. Push the same commit to `main` and `gh-pages`.
+- **Publishing:** GitHub Pages builds the site from `main`.
 
-Brand: colours Tuff `#D69A8A`, Tuff in shadow `#9E5A4A`, Concrete `#8E8A85`, Basalt `#151413`, Signal `#FF5B1F`, Bone `#F1ECE6`. Type: Big Shoulders Display, Instrument Sans, Martian Mono.
+Brand: colours Tuff `#D69A8A`, Tuff in shadow `#9E5A4A`, Concrete `#8E8A85`, Basalt `#151413`, Signal `#FF5B1F`, Bone `#F1ECE6`. Type: Big Shoulders Display, Instrument Sans, Martian Mono, served from `fonts/`.
 
 ## Licence
 
