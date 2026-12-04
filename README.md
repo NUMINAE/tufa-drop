@@ -64,3 +64,7 @@ docs/preview.webp     the picture at the top of this file
 - **Publishing:** GitHub Pages builds the site from the `gh-pages` branch. Push the same commit to `main` and `gh-pages`.
 
 Brand: colours Tuff `#D69A8A`, Tuff in shadow `#9E5A4A`, Concrete `#8E8A85`, Basalt `#151413`, Signal `#FF5B1F`, Bone `#F1ECE6`. Type: Big Shoulders Display, Instrument Sans, Martian Mono.
+
+## Licence
+
+Code is MIT. Names, images, films and sound are all rights reserved. See [LICENSE.md](LICENSE.md).
